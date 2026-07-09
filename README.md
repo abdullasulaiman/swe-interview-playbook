@@ -6,6 +6,8 @@ Every key problem from the classic "Grokking the Coding Interview" pattern catal
 
 ![Node](https://img.shields.io/badge/node-%E2%89%A514-brightgreen) ![Tests](https://img.shields.io/badge/self--tests-147%20passing-brightgreen) ![License](https://img.shields.io/badge/license-MIT-blue)
 
+**🔗 Live demos:** [Interactive Study Guide](https://abdullasulaiman.github.io/swe-interview-playbook/study-guide.html) · [Algorithm Visualizer](https://abdullasulaiman.github.io/swe-interview-playbook/visualizer/) — no install needed.
+
 ## Why patterns?
 
 Most interview problems are variations of a small set of underlying techniques. Instead of grinding hundreds of random problems, learn the 16 patterns, the *triggers* that identify them in a problem statement, and one solid template each — then every new problem becomes "which pattern is this?"
