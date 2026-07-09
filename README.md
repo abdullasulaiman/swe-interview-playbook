@@ -18,7 +18,7 @@ Most interview problems are variations of a small set of underlying techniques. 
 |---|---|
 | **`patterns/01..16-*.js`** | One file per pattern: clean solutions to its key problems, each with self-tests at the bottom. 147 tests, all passing. |
 | **`study-guide.html`** | Interactive single-file study guide — open it in a browser. Search, difficulty filter, dark mode, per-pattern progress tracking, an animated "how it works" panel per pattern, and expandable drill rows that reveal the exact tested solution code. |
-| **`visualizer/`** | Step-through algorithm animator for patterns 01–12 — open `visualizer/index.html`, pick a pattern, press Play or use arrow keys. |
+| **`visualizer/`** | Step-through algorithm animator for all 16 patterns — open `visualizer/index.html`, pick a pattern, press Play or use arrow keys. Light and dark mode. |
 | **`lib/structures.js`** | Shared building blocks: `ListNode`, `TreeNode`, `MinHeap`/`MaxHeap`, and tiny test helpers. |
 | **`tools/build-guide.js`** | Regenerates the study guide's drill panels from `patterns/*.js` (idempotent). |
 
@@ -87,7 +87,7 @@ swe-interview-playbook/
 │   └── … through 16-topological-sort.js
 ├── tools/
 │   └── build-guide.js      # regenerates study-guide drill panels from patterns/
-└── visualizer/             # step-through algorithm animator (patterns 01–12)
+└── visualizer/             # step-through algorithm animator (all 16 patterns)
 ```
 
 ## Contributing

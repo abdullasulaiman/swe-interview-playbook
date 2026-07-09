@@ -280,12 +280,98 @@ const Render = (() => {
     if (opts.note) container.appendChild(el('div', 'note', opts.note));
   }
 
+  // ------------------------------------------------------------------ graph
+  // opts: { nodes:[{id,label,x,y,cls,badge}], edges:[{from,to,cls}],
+  //         sidePanel:{title,items}, width, height, caption, note }
+  // Directed graph with explicit coordinates (for DAGs / topological sort).
+  function graph(container, opts) {
+    container.innerHTML = '';
+    const wrap = el('div', 'tree-wrap');
+    const svgWrap = el('div', 'tree-svg-wrap');
+    const width = opts.width || 320, height = opts.height || 240;
+    svgWrap.style.width = width + 'px';
+    svgWrap.style.height = height + 'px';
+
+    const pos = {};
+    (opts.nodes || []).forEach((n) => { pos[n.id] = n; });
+
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', width);
+    svg.setAttribute('height', height);
+    svg.style.position = 'absolute';
+    svg.style.inset = '0';
+
+    (opts.edges || []).forEach((e) => {
+      const a = pos[e.from], b = pos[e.to];
+      if (!a || !b) return;
+      // shorten the line so the arrowhead lands on the node's rim (r = 17)
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const len = Math.sqrt(dx * dx + dy * dy) || 1;
+      const R = 20;
+      const x1 = a.x + (dx / len) * R, y1 = a.y + (dy / len) * R;
+      const x2 = b.x - (dx / len) * R, y2 = b.y - (dy / len) * R;
+      const color = e.cls === 'active' ? 'var(--accent)' : e.cls === 'dim' ? 'var(--dim)' : 'var(--border)';
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+      line.setAttribute('stroke', color);
+      line.setAttribute('stroke-width', e.cls === 'active' ? '3' : '2');
+      svg.appendChild(line);
+      // arrowhead as a small triangle at (x2, y2)
+      const ang = Math.atan2(dy, dx);
+      const tip = (t) => `${x2 - 9 * Math.cos(ang - t)},${y2 - 9 * Math.sin(ang - t)}`;
+      const tri = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      tri.setAttribute('points', `${x2},${y2} ${tip(0.45)} ${tip(-0.45)}`);
+      tri.setAttribute('fill', color);
+      svg.appendChild(tri);
+    });
+    svgWrap.appendChild(svg);
+
+    (opts.nodes || []).forEach((n) => {
+      const nodeEl = el('div', 'tree-node-el ' + (n.cls || ''), n.label);
+      nodeEl.style.left = n.x + 'px';
+      nodeEl.style.top = n.y + 'px';
+      vtName(nodeEl, 'gnode-' + n.id);
+      svgWrap.appendChild(nodeEl);
+      if (n.badge != null) {
+        const badge = el('div', 'graph-badge', String(n.badge));
+        badge.style.left = n.x + 'px';
+        badge.style.top = (n.y + 26) + 'px';
+        svgWrap.appendChild(badge);
+      }
+    });
+    wrap.appendChild(svgWrap);
+
+    if (opts.sidePanel) {
+      const side = el('div', 'tree-side');
+      side.appendChild(el('h4', '', opts.sidePanel.title));
+      const ul = el('ul');
+      const items = opts.sidePanel.items || [];
+      if (!items.length) {
+        ul.appendChild(el('li', 'empty', 'empty'));
+      } else {
+        items.forEach((item, i) => {
+          const text = typeof item === 'string' ? item : item.text;
+          const li = el('li', '', text);
+          vtName(li, 'side-' + (typeof item === 'object' && item.key ? item.key : text + i));
+          ul.appendChild(li);
+        });
+      }
+      side.appendChild(ul);
+      wrap.appendChild(side);
+    }
+
+    container.appendChild(wrap);
+    if (opts.caption) container.appendChild(el('div', 'caption', opts.caption));
+    if (opts.note) container.appendChild(el('div', 'note', opts.note));
+  }
+
   function renderView(container, view) {
     if (!view) { container.innerHTML = ''; return; }
-    const fn = { track, linkedList, tree, intervals, bits, dual }[view.type];
+    const fn = { track, linkedList, tree, intervals, bits, dual, graph }[view.type];
     if (!fn) { container.textContent = 'Unknown view type: ' + view.type; return; }
     fn(container, view);
   }
 
-  return { track, linkedList, tree, intervals, bits, dual, renderView };
+  return { track, linkedList, tree, intervals, bits, dual, graph, renderView };
 })();

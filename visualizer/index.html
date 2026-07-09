@@ -2,14 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Grokking 12 Patterns — Animated Visualizer</title>
+<title>The 16 Coding Patterns — Animated Visualizer</title>
+<script>
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem('viz-theme'); } catch (e) {}
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
 <aside class="sidebar">
-  <h1>12 Coding Patterns</h1>
+  <h1>16 Coding Patterns</h1>
+  <button class="theme-btn" id="theme-toggle" title="Toggle light/dark mode" aria-label="Toggle light/dark mode">◐</button>
   <p class="subtitle">Click a pattern, then press Play — or step through with the arrow keys — to watch the algorithm run.</p>
   <ul class="pattern-nav" id="pattern-nav"></ul>
 </aside>
@@ -74,5 +82,24 @@
 <script src="patterns/10-subsets.js"></script>
 <script src="patterns/11-modified-binary-search.js"></script>
 <script src="patterns/12-bitwise-xor.js"></script>
+<script src="patterns/13-top-k-elements.js"></script>
+<script src="patterns/14-k-way-merge.js"></script>
+<script src="patterns/15-knapsack-dp.js"></script>
+<script src="patterns/16-topological-sort.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  function effective() {
+    var attr = root.getAttribute('data-theme');
+    if (attr) return attr;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var next = effective() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('viz-theme', next); } catch (e) {}
+  });
+})();
+</script>
 </body>
 </html>

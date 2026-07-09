@@ -560,3 +560,37 @@ body {
   body { grid-template-columns: 220px 1fr; }
   .code-panel { display: none; }
 }
+
+/* ---- directed-graph view (topological sort) ---- */
+.graph-badge {
+  position: absolute;
+  transform: translate(-50%, 0);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 6px;
+  line-height: 15px;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+/* ---- light/dark toggle ---- */
+.theme-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 15px;
+  cursor: pointer;
+  line-height: 1;
+}
+.theme-btn:hover { border-color: var(--accent); }
+.sidebar { position: relative; }
