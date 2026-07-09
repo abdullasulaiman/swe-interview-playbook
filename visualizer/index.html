@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grokking 12 Patterns — Animated Visualizer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<aside class="sidebar">
+  <h1>12 Coding Patterns</h1>
+  <p class="subtitle">Click a pattern, then press Play — or step through with the arrow keys — to watch the algorithm run.</p>
+  <ul class="pattern-nav" id="pattern-nav"></ul>
+</aside>
+
+<main class="main">
+  <div class="main-header">
+    <div class="kicker" id="kicker">Pattern</div>
+    <h2 id="pattern-title">Loading…</h2>
+    <div class="problem" id="problem-text"></div>
+    <div class="meta-row">
+      <span><b>Recognize:</b> <span id="recognize-text"></span></span>
+    </div>
+    <div class="meta-row">
+      <span id="complexity-text"></span>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="stage" id="stage"></div>
+  </div>
+
+  <div class="narration-bar">
+    <div class="step-label" id="step-label">Step</div>
+    <div class="narration-text" id="narration-text"></div>
+  </div>
+
+  <div class="controls">
+    <div class="progress-track" id="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="controls-row">
+      <button class="ctrl-btn" id="btn-reset" title="Reset (R)">⟲</button>
+      <button class="ctrl-btn" id="btn-step-back" title="Step back (←)">◀</button>
+      <button class="ctrl-btn play" id="btn-play" title="Play/Pause (Space)">▶</button>
+      <button class="ctrl-btn" id="btn-step-fwd" title="Step forward (→)">▶|</button>
+      <select class="speed-select" id="speed-select">
+        <option value="slow">Slow</option>
+        <option value="medium" selected>Medium</option>
+        <option value="fast">Fast</option>
+      </select>
+      <span class="hint">space=play · ←/→=step · r=reset</span>
+      <div class="spacer"></div>
+      <span class="step-counter" id="step-counter">0 / 0</span>
+    </div>
+  </div>
+</main>
+
+<section class="code-panel">
+  <div class="code-title">Source</div>
+  <div id="code-lines"></div>
+</section>
+
+<script src="render.js"></script>
+<script src="engine.js"></script>
+<script src="patterns/01-sliding-window.js"></script>
+<script src="patterns/02-two-pointers.js"></script>
+<script src="patterns/03-fast-slow-pointers.js"></script>
+<script src="patterns/04-merge-intervals.js"></script>
+<script src="patterns/05-cyclic-sort.js"></script>
+<script src="patterns/06-linkedlist-reversal.js"></script>
+<script src="patterns/07-tree-bfs.js"></script>
+<script src="patterns/08-tree-dfs.js"></script>
+<script src="patterns/09-two-heaps.js"></script>
+<script src="patterns/10-subsets.js"></script>
+<script src="patterns/11-modified-binary-search.js"></script>
+<script src="patterns/12-bitwise-xor.js"></script>
+</body>
+</html>

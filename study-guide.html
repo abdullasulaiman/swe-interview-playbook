@@ -1,0 +1,2603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coding Interview Patterns — Field Manual</title>
+<style>
+  :root {
+    --bg: #f5f6fa;
+    --bg-grid: rgba(79,70,229,.035);
+    --surface: #ffffff;
+    --surface-2: #eef0f7;
+    --surface-3: #e7eaf3;
+    --border: #e2e5ef;
+    --border-strong: #ccd1e0;
+    --ink: #14161f;
+    --muted: #545a70;
+    --faint: #868ca1;
+    --accent: #4f46e5;
+    --accent-ink: #4338ca;
+    --accent-soft: rgba(79,70,229,.10);
+    --accent-line: rgba(79,70,229,.30);
+    --code-bg: #f4f5fb;
+    --code-ink: #2a2e45;
+    --code-comment: #8a8fa8;
+    --code-kw: #5b3fd6;
+    --easy: #0f9d6b; --easy-soft: rgba(15,157,107,.12);
+    --med: #b06f00; --med-soft: rgba(176,111,0,.13);
+    --hard: #d81b52; --hard-soft: rgba(216,27,82,.11);
+    --shadow-sm: 0 1px 2px rgba(20,22,31,.05);
+    --shadow: 0 1px 2px rgba(20,22,31,.04), 0 8px 28px rgba(20,22,31,.06);
+    --shadow-lg: 0 12px 40px rgba(20,22,31,.12);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, sans-serif;
+    --radius: 14px;
+    --topbar-h: 60px;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0a0c13;
+    --bg-grid: rgba(142,140,251,.045);
+    --surface: #12141e;
+    --surface-2: #1a1d2b;
+    --surface-3: #222639;
+    --border: #242838;
+    --border-strong: #333850;
+    --ink: #e9ebf4;
+    --muted: #a6acc2;
+    --faint: #6b7189;
+    --accent: #8e8cfb;
+    --accent-ink: #a8a6ff;
+    --accent-soft: rgba(142,140,251,.14);
+    --accent-line: rgba(142,140,251,.32);
+    --code-bg: #0d0f1a;
+    --code-ink: #d4d8ef;
+    --code-comment: #6b7091;
+    --code-kw: #b3acff;
+    --easy: #34d399; --easy-soft: rgba(52,211,153,.14);
+    --med: #fbbf24; --med-soft: rgba(251,191,36,.14);
+    --hard: #fb7185; --hard-soft: rgba(251,113,133,.14);
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.3);
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 34px rgba(0,0,0,.4);
+    --shadow-lg: 0 16px 46px rgba(0,0,0,.5);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); line-height: 1.6; font-size: 16px;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    background-image:
+      linear-gradient(var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+    background-size: 46px 46px;
+  }
+  a { color: inherit; text-decoration: none; }
+  ::selection { background: var(--accent-soft); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+  /* -------------------------------------------------------------- Top bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 50; height: var(--topbar-h);
+    display: flex; align-items: center; gap: 18px; padding: 0 22px;
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { display: flex; align-items: center; gap: 10px; flex: none; }
+  .logo .mark {
+    width: 30px; height: 30px; border-radius: 8px; flex: none;
+    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #12d0b4));
+    display: grid; place-items: center; color: #fff; font-family: var(--mono);
+    font-weight: 700; font-size: 15px; box-shadow: var(--shadow-sm);
+  }
+  .logo .txt { display: flex; flex-direction: column; line-height: 1.1; }
+  .logo .txt b { font-size: 14px; letter-spacing: -.01em; }
+  .logo .txt span { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+
+  .search { position: relative; flex: 1; max-width: 440px; }
+  .search input {
+    width: 100%; height: 38px; padding: 0 36px 0 36px; border-radius: 10px;
+    border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--ink);
+    font-family: var(--sans); font-size: 14px;
+  }
+  .search input::placeholder { color: var(--faint); }
+  .search .icn { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--faint); font-size: 14px; pointer-events: none; }
+  .search kbd {
+    position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
+    font-family: var(--mono); font-size: 11px; color: var(--faint);
+    background: var(--surface-3); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px;
+  }
+
+  .difficulty { display: flex; gap: 4px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
+  .difficulty button {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase;
+    border: 0; background: transparent; color: var(--muted); padding: 5px 10px; border-radius: 7px; cursor: pointer;
+  }
+  .difficulty button.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); font-weight: 600; }
+  .spacer { flex: 1; }
+  .iconbtn {
+    width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border-strong);
+    background: var(--surface-2); color: var(--muted); cursor: pointer; display: grid; place-items: center; font-size: 16px;
+  }
+  .iconbtn:hover { color: var(--ink); }
+
+  /* -------------------------------------------------------------- Shell */
+  .shell { display: grid; grid-template-columns: 288px minmax(0,1fr); max-width: 1320px; margin: 0 auto; }
+
+  .rail {
+    position: sticky; top: var(--topbar-h); align-self: start;
+    height: calc(100vh - var(--topbar-h)); overflow-y: auto;
+    padding: 24px 18px 60px; border-right: 1px solid var(--border);
+  }
+  .rail .progress { padding: 4px 10px 16px; }
+  .rail .progress .row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .rail .progress .row b { font-size: 13px; }
+  .rail .progress .row span { font-family: var(--mono); font-size: 12px; color: var(--accent-ink); }
+  .rail .bar { height: 6px; border-radius: 4px; background: var(--surface-3); overflow: hidden; }
+  .rail .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #12d0b4)); transition: width .35s ease; }
+
+  .navgroup { font-family: var(--mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--faint); margin: 16px 10px 6px; }
+  .rail nav a {
+    display: flex; gap: 10px; align-items: center; padding: 7px 10px; border-radius: 8px;
+    color: var(--muted); font-size: 13.5px; transition: background .12s, color .12s;
+  }
+  .rail nav a .num { font-family: var(--mono); font-size: 11px; color: var(--faint); width: 20px; flex: none; text-align: center; }
+  .rail nav a .dot { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--border-strong); flex: none; margin-left: auto; }
+  .rail nav a.done .dot { background: var(--easy); border-color: var(--easy); }
+  .rail nav a:hover { background: var(--surface-2); color: var(--ink); }
+  .rail nav a.active { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+  .rail nav a.active .num { color: var(--accent-ink); }
+  .rail nav a.plain .num { opacity: .5; }
+
+  main { padding: 34px 44px 140px; min-width: 0; }
+
+  /* -------------------------------------------------------------- Hero */
+  .hero { padding: 14px 0 26px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+  .hero .ey { font-family: var(--mono); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--accent-ink); }
+  .hero h1 { font-size: clamp(30px, 4.2vw, 46px); line-height: 1.05; letter-spacing: -.03em; margin: 14px 0 16px; font-weight: 820; text-wrap: balance; max-width: 17ch; }
+  .hero h1 .grad { background: linear-gradient(120deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #10b3d6)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p { font-size: 16.5px; color: var(--muted); max-width: 64ch; margin: 0 0 20px; }
+  .hero .stats { display: flex; flex-wrap: wrap; gap: 10px; }
+  .stat { font-family: var(--mono); font-size: 12px; background: var(--surface); border: 1px solid var(--border); padding: 8px 13px; border-radius: 9px; color: var(--muted); box-shadow: var(--shadow-sm); }
+  .stat b { color: var(--ink); font-weight: 700; }
+
+  section { scroll-margin-top: calc(var(--topbar-h) + 14px); }
+  h2.sec { font-size: 12.5px; font-family: var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--faint); margin: 48px 0 18px; display: flex; align-items: center; gap: 14px; }
+  h2.sec::after { content: ""; height: 1px; flex: 1; background: var(--border); }
+
+  /* -------------------------------------------------------------- How-to / tips */
+  .tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(232px,1fr)); gap: 14px; }
+  .tip { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 17px 19px; box-shadow: var(--shadow-sm); }
+  .tip .n { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--accent-ink); text-transform: uppercase; }
+  .tip h4 { margin: 7px 0 6px; font-size: 15.5px; font-weight: 700; }
+  .tip p { margin: 0; font-size: 13.8px; color: var(--muted); }
+
+  /* -------------------------------------------------------------- Tables */
+  .tablewrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 520px; }
+  th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); background: var(--surface-2); position: sticky; top: var(--topbar-h); }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr { transition: background .12s; }
+  tbody tr:hover { background: var(--surface-2); }
+  td.sig { color: var(--muted); }
+  td code, td.sig code { background: var(--surface-2); padding: 1px 6px; border-radius: 5px; font-size: 12.5px; font-family: var(--mono); }
+  td .ptn { font-weight: 680; color: var(--accent-ink); }
+  td .ptn:hover { text-decoration: underline; }
+
+  .callout { background: var(--accent-soft); border: 1px solid var(--accent-line); padding: 13px 16px; border-radius: 10px; font-size: 14.5px; margin-bottom: 16px; }
+  .callout b { color: var(--accent-ink); }
+
+  /* -------------------------------------------------------------- Pattern card */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; margin-bottom: 22px; transition: box-shadow .2s, border-color .2s; }
+  .card:hover { box-shadow: var(--shadow-lg); }
+  .card.studied { border-color: var(--easy); }
+  .card > header { padding: 22px 26px 18px; border-bottom: 1px solid var(--border); position: relative; }
+  .card .toprow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .card .idx { font-family: var(--mono); font-size: 11.5px; color: var(--accent-ink); letter-spacing: .12em; }
+  .card.ext .idx::after { content: " · added"; color: var(--faint); }
+  .card h3 { margin: 6px 0 9px; font-size: 24px; letter-spacing: -.02em; font-weight: 780; }
+  .card .tag { color: var(--muted); font-size: 15px; margin: 0; max-width: 68ch; }
+  .studybtn {
+    flex: none; font-family: var(--mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase;
+    border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--muted);
+    padding: 6px 12px; border-radius: 8px; cursor: pointer; display: flex; gap: 6px; align-items: center; white-space: nowrap;
+  }
+  .studybtn:hover { color: var(--ink); }
+  .card.studied .studybtn { background: var(--easy-soft); color: var(--easy); border-color: transparent; }
+  .studybtn .tick { font-size: 12px; }
+
+  .body { padding: 20px 26px 24px; display: flex; flex-direction: column; gap: 20px; }
+  .block-label { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .block-label::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--accent); }
+
+  .triggers { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { font-family: var(--mono); font-size: 12px; background: var(--surface-2); border: 1px solid var(--border); color: var(--ink); padding: 5px 10px; border-radius: 20px; }
+
+  .insight { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 12px 15px; border-radius: 0 8px 8px 0; font-size: 14.5px; }
+  .insight b { color: var(--accent-ink); }
+
+  figure.code { margin: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--code-bg); }
+  figure.code figcaption { font-family: var(--mono); font-size: 11px; color: var(--faint); padding: 8px 12px 8px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; letter-spacing: .05em; }
+  .copybtn { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--border); background: var(--surface); color: var(--muted); padding: 3px 9px; border-radius: 6px; cursor: pointer; }
+  .copybtn:hover { color: var(--ink); }
+  .copybtn.copied { color: var(--easy); border-color: var(--easy); }
+  pre { margin: 0; overflow-x: auto; padding: 14px 16px; }
+  code, pre { font-family: var(--mono); font-size: 12.7px; line-height: 1.7; color: var(--code-ink); }
+  pre .c { color: var(--code-comment); font-style: italic; }
+  pre .k { color: var(--code-kw); }
+
+  .plist { display: flex; flex-direction: column; }
+  .prob { display: grid; grid-template-columns: 70px 1fr; gap: 14px; padding: 10px 4px; border-bottom: 1px solid var(--border); align-items: baseline; }
+  .prob:last-child { border-bottom: 0; }
+  .prob .name { font-weight: 630; font-size: 14.5px; }
+  .prob .note { color: var(--muted); font-size: 13.5px; display: block; margin-top: 2px; }
+  .prob .note code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-family: var(--mono); font-size: 12px; }
+  .pill { font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 0; border-radius: 5px; text-align: center; font-weight: 700; }
+  .pill.easy { color: var(--easy); background: var(--easy-soft); }
+  .pill.med { color: var(--med); background: var(--med-soft); }
+  .pill.hard { color: var(--hard); background: var(--hard-soft); }
+
+  .cx { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cx .box { font-family: var(--mono); font-size: 12.5px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; }
+  .cx .box span { color: var(--faint); }
+  .cx .box b { color: var(--ink); font-weight: 700; }
+
+  .noresults { display: none; text-align: center; color: var(--faint); font-family: var(--mono); font-size: 14px; padding: 60px 0; }
+
+  footer { margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--border); color: var(--faint); font-size: 13px; }
+
+  .filter-diff .prob { display: grid; }
+  body[data-diff="easy"] .prob:not(.easy),
+  body[data-diff="med"]  .prob:not(.med),
+  body[data-diff="hard"] .prob:not(.hard) { display: none; }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 960px) {
+    .shell { grid-template-columns: 1fr; }
+    .rail { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--border); }
+    .rail nav { columns: 2; }
+    main { padding: 26px 18px 100px; }
+    .difficulty, .logo .txt { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  @media print { .topbar, .rail, .studybtn, .copybtn { display: none !important; } .shell { grid-template-columns: 1fr; } .card { break-inside: avoid; box-shadow: none; } }
+/* ANIM-CSS */
+details.prob { display: block; padding: 0; border-bottom: 1px solid var(--border); }
+details.prob:last-child { border-bottom: 0; }
+details.prob > summary { display: grid; grid-template-columns: 70px 1fr auto; gap: 14px; align-items: baseline; padding: 10px 4px; cursor: pointer; list-style: none; }
+details.prob > summary::-webkit-details-marker { display: none; }
+details.prob > summary::marker { content: ''; }
+details.prob > summary:hover .name { color: var(--accent-ink); }
+details.prob .chev { align-self: center; color: var(--faint); font-family: var(--mono); font-size: 11px; transition: transform .18s; }
+details.prob[open] .chev { transform: rotate(90deg); color: var(--accent); }
+figure.code.soln { margin: 0 4px 14px; }
+figure.code.soln pre { max-height: 440px; overflow: auto; }
+.anim { border: 1px solid var(--border); border-radius: 11px; background: linear-gradient(180deg, var(--surface-2), var(--surface)); padding: 16px 14px 12px; }
+.anim .stage { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; min-height: 40px; }
+.anim .stage + .stage { margin-top: 6px; }
+.anim .cap { text-align: center; font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 12px; min-height: 15px; }
+.anim .cell { width: 34px; height: 34px; border-radius: 8px; background: var(--surface); border: 1.5px solid var(--border); display: grid; place-items: center; font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--ink); position: relative; transition: transform .3s, background .3s, border-color .3s, opacity .3s, color .3s, box-shadow .3s; }
+.anim .cell.win { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); }
+.anim .cell.a { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); transform: translateY(-4px); color: var(--accent-ink); }
+.anim .cell.b { border-color: var(--med); box-shadow: 0 0 0 3px var(--med-soft); transform: translateY(-4px); color: var(--med); }
+.anim .cell.hit { background: var(--easy-soft); border-color: var(--easy); color: var(--easy); }
+.anim .cell.dim { opacity: .32; }
+.anim .arrow { font-family: var(--mono); color: var(--faint); font-size: 15px; transition: color .3s, transform .3s; }
+.anim .arrow.flip { color: var(--accent); font-weight: 700; }
+.anim .track { position: relative; height: 58px; margin: 4px 0; }
+.anim .track .bar { position: absolute; height: 15px; border-radius: 5px; background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--accent-ink); font-family: var(--mono); font-size: 10px; display: grid; place-items: center; transition: all .5s ease; }
+.anim .heaps { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.anim .half { display: flex; gap: 4px; align-items: center; padding: 7px 9px; border-radius: 8px; background: var(--surface); border: 1px dashed var(--border-strong); min-height: 34px; }
+.anim .half.lo { flex-direction: row-reverse; }
+.anim .lbl { font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: .07em; color: var(--faint); }
+.anim .pcell { font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); }
+.anim .median { font-family: var(--mono); font-size: 12px; color: var(--accent-ink); font-weight: 700; padding: 0 4px; }
+.anim .subsets { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; min-height: 40px; }
+.anim .subset { font-family: var(--mono); font-size: 11.5px; padding: 4px 8px; border-radius: 6px; background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--accent-ink); animation: animpop .3s ease; }
+@keyframes animpop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.anim .lists { display: flex; flex-direction: column; gap: 5px; }
+.anim .stage.out { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-strong); }
+.anim .grid { display: grid; gap: 4px; justify-content: center; margin: 0 auto; max-width: 340px; }
+.anim .gcell { height: 27px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); display: grid; place-items: center; font-family: var(--mono); font-size: 12px; transition: all .2s; }
+.anim .gcell.hide { opacity: 0; transform: scale(.5); }
+.anim .gcell.a { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
+.anim .gcell.hit { background: var(--easy-soft); border-color: var(--easy); color: var(--easy); font-weight: 700; }
+.anim .cell.node { width: 38px; height: 38px; border-radius: 50%; }
+.anim .deg { position: absolute; top: -7px; right: -7px; width: 16px; height: 16px; border-radius: 50%; background: var(--hard); color: #fff; font-size: 9px; display: grid; place-items: center; font-family: var(--mono); border: 1.5px solid var(--surface); }
+.anim .cell.node.a .deg, .anim .cell.node.dim .deg { background: var(--easy); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="logo" href="#top">
+    <span class="mark">&lt;/&gt;</span>
+    <span class="txt"><b>Patterns</b><span>Field Manual</span></span>
+  </a>
+  <div class="search">
+    <span class="icn">⌕</span>
+    <input id="search" type="search" placeholder="Search patterns, triggers, problems…" autocomplete="off" spellcheck="false" aria-label="Search">
+    <kbd>/</kbd>
+  </div>
+  <div class="difficulty" role="group" aria-label="Filter by difficulty">
+    <button data-diff="all" class="active">All</button>
+    <button data-diff="easy">Easy</button>
+    <button data-diff="med">Med</button>
+    <button data-diff="hard">Hard</button>
+  </div>
+  <span class="spacer"></span>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle theme" title="Toggle light / dark">◐</button>
+</div>
+
+<div class="shell" id="top">
+  <aside class="rail">
+    <div class="progress">
+      <div class="row"><b>Your progress</b><span id="progtext">0 / 16</span></div>
+      <div class="bar"><i id="progbar"></i></div>
+    </div>
+    <nav id="nav">
+      <a class="plain" href="#how"><span class="num">?</span>How to use</a>
+      <a class="plain" href="#recognize"><span class="num">◎</span>Recognition decoder</a>
+      <div class="navgroup">Core patterns · from the book</div>
+      <a href="#p1"><span class="num">01</span>Sliding Window<span class="dot"></span></a>
+      <a href="#p2"><span class="num">02</span>Two Pointers<span class="dot"></span></a>
+      <a href="#p3"><span class="num">03</span>Fast &amp; Slow Pointers<span class="dot"></span></a>
+      <a href="#p4"><span class="num">04</span>Merge Intervals<span class="dot"></span></a>
+      <a href="#p5"><span class="num">05</span>Cyclic Sort<span class="dot"></span></a>
+      <a href="#p6"><span class="num">06</span>LinkedList Reversal<span class="dot"></span></a>
+      <a href="#p7"><span class="num">07</span>Tree BFS<span class="dot"></span></a>
+      <a href="#p8"><span class="num">08</span>Tree DFS<span class="dot"></span></a>
+      <a href="#p9"><span class="num">09</span>Two Heaps<span class="dot"></span></a>
+      <a href="#p10"><span class="num">10</span>Subsets<span class="dot"></span></a>
+      <a href="#p11"><span class="num">11</span>Modified Binary Search<span class="dot"></span></a>
+      <a href="#p12"><span class="num">12</span>Bitwise XOR<span class="dot"></span></a>
+      <div class="navgroup">Completing the 16</div>
+      <a href="#p13"><span class="num">13</span>Top 'K' Elements<span class="dot"></span></a>
+      <a href="#p14"><span class="num">14</span>K-way Merge<span class="dot"></span></a>
+      <a href="#p15"><span class="num">15</span>0/1 Knapsack (DP)<span class="dot"></span></a>
+      <a href="#p16"><span class="num">16</span>Topological Sort<span class="dot"></span></a>
+      <div class="navgroup">Review</div>
+      <a class="plain" href="#cheatsheet"><span class="num">≡</span>Cheat sheet</a>
+      <a class="plain" href="#tips"><span class="num">★</span>Interview delivery</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <div class="ey">Coding Interview Preparation</div>
+      <h1>Recognize the pattern.<br><span class="grad">Recall the template.</span></h1>
+      <p>Nearly every array / string / tree / graph interview question is one of sixteen recurring shapes. You don't memorize solutions — you learn to spot the pattern from the prompt and reach for its skeleton. This manual is built for that: the trigger phrases that name each pattern, the one template that solves its whole family, the canonical problems to drill, and its complexity.</p>
+      <div class="stats">
+        <span class="stat"><b>16</b> patterns</span>
+        <span class="stat"><b>90+</b> problems</span>
+        <span class="stat"><b>1</b> template each</span>
+        <span class="stat">code in <b>JavaScript</b></span>
+        <span class="stat">✓ mirrored to <b>runnable files</b></span>
+      </div>
+    </div>
+
+    <section id="how">
+      <h2 class="sec">How to use this</h2>
+      <div class="tips">
+        <div class="tip"><div class="n">1 · Decode</div><h4>Read the prompt for signals</h4><p>Map the question to a pattern using the recognition table below. 80% of the battle is choosing the right shape in the first minute.</p></div>
+        <div class="tip"><div class="n">2 · Recall</div><h4>Type the skeleton</h4><p>Each pattern has one template. Internalize it until it flows from muscle memory, then adapt the condition inside the loop.</p></div>
+        <div class="tip"><div class="n">3 · Drill</div><h4>Solve the family</h4><p>Do the easy anchor, then the variations — same template, different check. Mark a pattern <em>studied</em> to track progress.</p></div>
+        <div class="tip"><div class="n">4 · Deliver</div><h4>Always state complexity</h4><p>Close every answer with time &amp; space. It's expected, and it proves you know <em>why</em> the pattern beats brute force.</p></div>
+      </div>
+    </section>
+
+    <section id="recognize">
+      <h2 class="sec">Pattern recognition — the prompt decoder</h2>
+      <div class="callout"><b>The one skill that gets you hired:</b> translate what the interviewer <em>says</em> into which pattern you <em>reach for</em>. Scan this table whenever you're stuck.</div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th style="width:54%">When the prompt says…</th><th>Reach for</th></tr></thead>
+          <tbody>
+            <tr><td class="sig">Contiguous <code>subarray</code>/<code>substring</code>, "size k", longest/shortest window, "at most K distinct"</td><td><a class="ptn" href="#p1">Sliding Window</a></td></tr>
+            <tr><td class="sig">Input is <b>sorted</b>; find a <code>pair</code>/<code>triplet</code>/<code>quad</code> sum; remove/dedupe <b>in place</b>; both ends</td><td><a class="ptn" href="#p2">Two Pointers</a></td></tr>
+            <tr><td class="sig"><b>LinkedList</b>/sequence + cycle, "does it loop", find middle, palindrome list, happy number</td><td><a class="ptn" href="#p3">Fast &amp; Slow Pointers</a></td></tr>
+            <tr><td class="sig"><code>intervals</code>, "overlap", "merge", meetings, rooms, appointments, CPU load</td><td><a class="ptn" href="#p4">Merge Intervals</a></td></tr>
+            <tr><td class="sig">Array of <b>n numbers in [1..n]/[0..n]</b>; missing / duplicate / corrupt; "O(n), no extra space"</td><td><a class="ptn" href="#p5">Cyclic Sort</a></td></tr>
+            <tr><td class="sig">"<b>Reverse</b>" a list or sub-list, "in-place", reverse in groups of k, rotate</td><td><a class="ptn" href="#p6">In-place Reversal</a></td></tr>
+            <tr><td class="sig">Tree, "<b>level by level</b>", level order, min depth, right/left view, connect siblings, zigzag</td><td><a class="ptn" href="#p7">Tree BFS</a></td></tr>
+            <tr><td class="sig">Tree, "<b>root-to-leaf path</b>", path sum/sequence, count paths, diameter, max path sum</td><td><a class="ptn" href="#p8">Tree DFS</a></td></tr>
+            <tr><td class="sig"><b>Median</b> of a stream / window; "smallest in one part &amp; largest in the other"; profit scheduling</td><td><a class="ptn" href="#p9">Two Heaps</a></td></tr>
+            <tr><td class="sig">"Find <b>all</b> subsets / permutations / combinations", generate parentheses, abbreviations</td><td><a class="ptn" href="#p10">Subsets</a></td></tr>
+            <tr><td class="sig"><b>Sorted</b> + "find element / index / ceiling / next", rotated sorted, "O(log n)"</td><td><a class="ptn" href="#p11">Modified Binary Search</a></td></tr>
+            <tr><td class="sig">"Every number appears twice except…", missing number without overflow, complement, bit flips</td><td><a class="ptn" href="#p12">Bitwise XOR</a></td></tr>
+            <tr><td class="sig">"<b>Top / K largest / K smallest / K most frequent</b>", "K closest", running Kth largest</td><td><a class="ptn" href="#p13">Top 'K' Elements</a></td></tr>
+            <tr><td class="sig">"<b>Merge K sorted</b> lists/arrays", "Kth smallest across M lists", smallest covering range</td><td><a class="ptn" href="#p14">K-way Merge</a></td></tr>
+            <tr><td class="sig">Choose a <b>subset under a capacity/target</b>, equal partition, "can we make sum S", count ways</td><td><a class="ptn" href="#p15">0/1 Knapsack (DP)</a></td></tr>
+            <tr><td class="sig"><b>Dependencies / prerequisites</b>, "can all finish", build an order, cycle in a digraph, alien dictionary</td><td><a class="ptn" href="#p16">Topological Sort</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <h2 class="sec">The Patterns</h2>
+    <div id="cards">
+
+    <!-- 01 -->
+    <article class="card" id="p1" data-title="Sliding Window contiguous subarray substring size k longest shortest at most K distinct window">
+      <header>
+        <div class="toprow"><div class="idx">PATTERN 01</div><button class="studybtn" data-id="p1"><span class="tick">○</span><span class="lbl">Mark studied</span></button></div>
+        <h3>Sliding Window</h3>
+        <p class="tag">Compute over every contiguous window without recomputing the overlap. Expand with the right edge; when it violates a constraint, shrink from the left. Turns O(N·K) brute force into O(N).</p>
+      </header>
+      <div class="body">
+        <div><div class="block-label">How it works</div><div class="anim" data-anim="window"></div></div>
+        <div><div class="block-label">Recognize it when</div><div class="triggers"><span class="chip">contiguous subarray</span><span class="chip">substring</span><span class="chip">window of size k</span><span class="chip">longest / shortest</span><span class="chip">at most K distinct</span><span class="chip">max / min sum</span></div></div>
+        <div class="insight"><b>Key move:</b> keep a running aggregate (sum, frequency map). Each step add the incoming <code>windowEnd</code> element; while the window is invalid, subtract the outgoing <code>windowStart</code> element and advance start.</div>
+        <figure class="code"><figcaption><span>dynamic window · template</span><button class="copybtn">Copy</button></figcaption><pre><span class="k">let</span> windowStart = 0, best = 0;
+<span class="k">const</span> freq = {};
+<span class="k">for</span> (<span class="k">let</span> windowEnd = 0; windowEnd &lt; s.length; windowEnd++) {
+  <span class="k">const</span> right = s[windowEnd];
+  freq[right] = (freq[right] || 0) + 1;      <span class="c">// grow window</span>
+  <span class="k">while</span> (<span class="c">/* window is invalid */</span> Object.keys(freq).length &gt; K) {
+    <span class="k">const</span> left = s[windowStart];
+    freq[left]--;                            <span class="c">// shrink from left</span>
+    <span class="k">if</span> (freq[left] === 0) <span class="k">delete</span> freq[left];
+    windowStart++;
+  }
+  best = Math.max(best, windowEnd - windowStart + 1);
+}
+<span class="k">return</span> best;</pre></figure>
+        <div><div class="block-label">Drill these</div><div class="plist">
+          <details class="prob easy"><summary><span class="pill easy">easy</span><div><span class="name">Maximum Sum Subarray of Size K</span><span class="note">Fixed window: add right, at size k record max, subtract left.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/01-sliding-window.js</span><button class="copybtn">Copy</button></figcaption><pre>function maxSubarraySumOfSizeK(arr, k) {
+  let windowSum = 0, windowStart = 0, maxSum = 0;
+  for (let windowEnd = 0; windowEnd &lt; arr.length; windowEnd++) {
+    windowSum += arr[windowEnd];
+    if (windowEnd &gt;= k - 1) {
+      maxSum = Math.max(maxSum, windowSum);
+      windowSum -= arr[windowStart++];
+    }
+  }
+  return maxSum;
+}</pre></figure></details>
+          <details class="prob easy"><summary><span class="pill easy">easy</span><div><span class="name">Smallest Subarray with Sum ≥ S</span><span class="note">Variable window: shrink while sum ≥ S, track min length.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/01-sliding-window.js</span><button class="copybtn">Copy</button></figcaption><pre>function smallestSubarrayWithSum(arr, s) {
+  let windowSum = 0, windowStart = 0, minLen = Infinity;
+  for (let windowEnd = 0; windowEnd &lt; arr.length; windowEnd++) {
+    windowSum += arr[windowEnd];
+    while (windowSum &gt;= s) {
+      minLen = Math.min(minLen, windowEnd - windowStart + 1);
+      windowSum -= arr[windowStart++];
+    }
+  }
+  return minLen === Infinity ? 0 : minLen;
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Longest Substring with K Distinct</span><span class="note">Shrink while map size &gt; K. Fruits-into-Baskets is this with K=2.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/01-sliding-window.js</span><button class="copybtn">Copy</button></figcaption><pre>function longestSubstringKDistinct(str, k) {
+  let windowStart = 0, maxLen = 0;
+  const freq = {};
+  for (let windowEnd = 0; windowEnd &lt; str.length; windowEnd++) {
+    const right = str[windowEnd];
+    freq[right] = (freq[right] || 0) + 1;
+    while (Object.keys(freq).length &gt; k) {
+      const left = str[windowStart++];
+      if (--freq[left] === 0) delete freq[left];
+    }
+    maxLen = Math.max(maxLen, windowEnd - windowStart + 1);
+  }
+  return maxLen;
+}
+
+function fruitsIntoBaskets(fruits) {
+  return longestSubstringKDistinct(fruits.join(''), 2);
+}</pre></figure></details>
+          <details class="prob hard"><summary><span class="pill hard">hard</span><div><span class="name">No-repeat Substring</span><span class="note">Map char → last index; jump start to <code>max(start, last+1)</code>.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/01-sliding-window.js</span><button class="copybtn">Copy</button></figcaption><pre>function longestNoRepeatSubstring(str) {
+  let windowStart = 0, maxLen = 0;
+  const lastIndex = {};
+  for (let windowEnd = 0; windowEnd &lt; str.length; windowEnd++) {
+    const right = str[windowEnd];
+    if (right in lastIndex) {
+      windowStart = Math.max(windowStart, lastIndex[right] + 1);
+    }
+    lastIndex[right] = windowEnd;
+    maxLen = Math.max(maxLen, windowEnd - windowStart + 1);
+  }
+  return maxLen;
+}</pre></figure></details>
+          <details class="prob hard"><summary><span class="pill hard">hard</span><div><span class="name">Longest Substring after K Replacements</span><span class="note">Track <code>maxRepeat</code>; shrink when <code>windowLen − maxRepeat &gt; k</code>.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/01-sliding-window.js</span><button class="copybtn">Copy</button></figcaption><pre>function longestSubstringAfterReplacement(str, k) {
+  let windowStart = 0, maxLen = 0, maxRepeat = 0;
+  const freq = {};
+  for (let windowEnd = 0; windowEnd &lt; str.length; windowEnd++) {
+    const right = str[windowEnd];
+    freq[right] = (freq[right] || 0) + 1;
+    maxRepeat = Math.max(maxRepeat, freq[right]);
+    // window size - most-frequent-letter count = letters we must replace
+    if (windowEnd - windowStart + 1 - maxRepeat &gt; k) {
+      freq[str[windowStart++]]--;
+    }
+    maxLen = Math.max(maxLen, windowEnd - windowStart + 1);
+  }
+  return maxLen;
+}
+
+function longestOnesAfterReplacement(arr, k) {
+  let windowStart = 0, maxLen = 0, maxOnes = 0;
+  for (let windowEnd = 0; windowEnd &lt; arr.length; windowEnd++) {
+    if (arr[windowEnd] === 1) maxOnes++;
+    if (windowEnd - windowStart + 1 - maxOnes &gt; k) {
+      if (arr[windowStart++] === 1) maxOnes--;
+    }
+    maxLen = Math.max(maxLen, windowEnd - windowStart + 1);
+  }
+  return maxLen;
+}</pre></figure></details>
+          <details class="prob hard"><summary><span class="pill hard">hard</span><div><span class="name">Permutation · Anagrams · Min Window Substring</span><span class="note">Pattern frequency map + <code>matched</code> counter.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/01-sliding-window.js</span><button class="copybtn">Copy</button></figcaption><pre>function findPermutation(str, pattern) {
+  const need = {};
+  for (const c of pattern) need[c] = (need[c] || 0) + 1;
+  let windowStart = 0, matched = 0;
+  for (let windowEnd = 0; windowEnd &lt; str.length; windowEnd++) {
+    const right = str[windowEnd];
+    if (right in need &amp;&amp; --need[right] === 0) matched++;
+    if (matched === Object.keys(need).length) return true;
+    if (windowEnd &gt;= pattern.length - 1) {
+      const left = str[windowStart++];
+      if (left in need &amp;&amp; need[left]++ === 0) matched--;
+    }
+  }
+  return false;
+}
+
+function findAnagrams(str, pattern) {
+  const need = {};
+  for (const c of pattern) need[c] = (need[c] || 0) + 1;
+  const result = [];
+  let windowStart = 0, matched = 0;
+  for (let windowEnd = 0; windowEnd &lt; str.length; windowEnd++) {
+    const right = str[windowEnd];
+    if (right in need &amp;&amp; --need[right] === 0) matched++;
+    if (matched === Object.keys(need).length) result.push(windowStart);
+    if (windowEnd &gt;= pattern.length - 1) {
+      const left = str[windowStart++];
+      if (left in need &amp;&amp; need[left]++ === 0) matched--;
+    }
+  }
+  return result;
+}
+
+function minWindowSubstring(str, pattern) {
+  const need = {};
+  for (const c of pattern) need[c] = (need[c] || 0) + 1;
+  let windowStart = 0, matched = 0, minLen = Infinity, subStart = 0;
+  for (let windowEnd = 0; windowEnd &lt; str.length; windowEnd++) {
+    const right = str[windowEnd];
+    if (right in need &amp;&amp; --need[right] &gt;= 0) matched++;
+    while (matched === pattern.length) {
+      if (windowEnd - windowStart + 1 &lt; minLen) {
+        minLen = windowEnd - windowStart + 1;
+        subStart = windowStart;
+      }
+      const left = str[windowStart++];
+      if (left in need &amp;&amp; need[left]++ === 0) matched--;
+    }
+  }
+  return minLen === Infinity ? '' : str.substring(subStart, subStart + minLen);
+}</pre></figure></details>
+        </div></div>
+        <div class="cx"><div class="box"><span>Time</span> <b>O(N)</b></div><div class="box"><span>Space</span> <b>O(1)</b>/<b>O(K)</b></div></div>
+      </div>
+    </article>
+
+    <!-- 02 -->
+    <article class="card" id="p2" data-title="Two Pointers sorted pair triplet quad sum remove dedupe in place both ends dutch flag">
+      <header>
+        <div class="toprow"><div class="idx">PATTERN 02</div><button class="studybtn" data-id="p2"><span class="tick">○</span><span class="lbl">Mark studied</span></button></div>
+        <h3>Two Pointers</h3>
+        <p class="tag">On <b>sorted</b> data, walk two indices instead of nesting loops. Converge from both ends toward a target, or use a slow "write" pointer and a fast "read" pointer for in-place work.</p>
+      </header>
+      <div class="body">
+        <div><div class="block-label">How it works</div><div class="anim" data-anim="twopointers"></div></div>
+        <div><div class="block-label">Recognize it when</div><div class="triggers"><span class="chip">sorted array</span><span class="chip">pair / triplet / quad sum</span><span class="chip">target sum</span><span class="chip">remove in place</span><span class="chip">both ends</span><span class="chip">O(1) space</span></div></div>
+        <div class="insight"><b>Key move:</b> if <code>arr[start]+arr[end]</code> is too small, <code>start++</code>; too big, <code>end--</code>. For triplets, sort then fix <code>i</code> and two-pointer the rest — always <b>skip duplicates</b>.</div>
+        <figure class="code"><figcaption><span>converging pointers · template</span><button class="copybtn">Copy</button></figcaption><pre>arr.sort((a, b) =&gt; a - b);
+<span class="k">let</span> start = 0, end = arr.length - 1;
+<span class="k">while</span> (start &lt; end) {
+  <span class="k">const</span> sum = arr[start] + arr[end];
+  <span class="k">if</span> (sum === target) <span class="k">return</span> [start, end];
+  <span class="k">if</span> (sum &lt; target) start++;   <span class="c">// need bigger</span>
+  <span class="k">else</span> end--;                   <span class="c">// need smaller</span>
+}</pre></figure>
+        <div><div class="block-label">Drill these</div><div class="plist">
+          <details class="prob easy"><summary><span class="pill easy">easy</span><div><span class="name">Pair with Target Sum (sorted Two Sum)</span><span class="note">The base case. Unsorted → use a hash map instead.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/02-two-pointers.js</span><button class="copybtn">Copy</button></figcaption><pre>function pairWithTargetSum(arr, target) {
+  let start = 0, end = arr.length - 1;
+  while (start &lt; end) {
+    const sum = arr[start] + arr[end];
+    if (sum === target) return [start, end];
+    if (sum &lt; target) start++;
+    else end--;
+  }
+  return [-1, -1];
+}</pre></figure></details>
+          <details class="prob easy"><summary><span class="pill easy">easy</span><div><span class="name">Remove Duplicates · Squaring a Sorted Array</span><span class="note">Slow write-pointer; or fill from the back, largest-square-wins.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/02-two-pointers.js</span><button class="copybtn">Copy</button></figcaption><pre>function removeDuplicates(arr) {
+  let nextNonDup = 1;
+  for (let i = 1; i &lt; arr.length; i++) {
+    if (arr[nextNonDup - 1] !== arr[i]) arr[nextNonDup++] = arr[i];
+  }
+  return nextNonDup;
+}
+
+function makeSquares(arr) {
+  const n = arr.length;
+  const squares = new Array(n).fill(0);
+  let start = 0, end = n - 1, pos = n - 1;
+  while (start &lt;= end) {
+    const a = arr[start] * arr[start];
+    const b = arr[end] * arr[end];
+    if (a &gt; b) { squares[pos--] = a; start++; }
+    else { squares[pos--] = b; end--; }
+  }
+  return squares;
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Triplet Sum to Zero (3Sum) &amp; variants</span><span class="note">Fix <code>i</code>, two-pointer for <code>−arr[i]</code>. Closest &amp; count-smaller reuse this.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/02-two-pointers.js</span><button class="copybtn">Copy</button></figcaption><pre>function tripletSumToZero(arr) {
+  arr.sort((a, b) =&gt; a - b);
+  const triplets = [];
+  for (let i = 0; i &lt; arr.length - 2; i++) {
+    if (i &gt; 0 &amp;&amp; arr[i] === arr[i - 1]) continue; // skip duplicate anchors
+    let start = i + 1, end = arr.length - 1;
+    while (start &lt; end) {
+      const sum = arr[i] + arr[start] + arr[end];
+      if (sum === 0) {
+        triplets.push([arr[i], arr[start], arr[end]]);
+        start++; end--;
+        while (start &lt; end &amp;&amp; arr[start] === arr[start - 1]) start++;
+        while (start &lt; end &amp;&amp; arr[end] === arr[end + 1]) end--;
+      } else if (sum &lt; 0) start++;
+      else end--;
+    }
+  }
+  return triplets;
+}
+
+function tripletSumCloseToTarget(arr, target) {
+  arr.sort((a, b) =&gt; a - b);
+  let smallestDiff = Infinity;
+  for (let i = 0; i &lt; arr.length - 2; i++) {
+    let start = i + 1, end = arr.length - 1;
+    while (start &lt; end) {
+      const diff = target - arr[i] - arr[start] - arr[end];
+      if (diff === 0) return target;
+      if (Math.abs(diff) &lt; Math.abs(smallestDiff) ||
+          (Math.abs(diff) === Math.abs(smallestDiff) &amp;&amp; diff &gt; smallestDiff)) {
+        smallestDiff = diff;
+      }
+      if (diff &gt; 0) start++; else end--;
+    }
+  }
+  return target - smallestDiff;
+}
+
+function tripletsWithSmallerSum(arr, target) {
+  arr.sort((a, b) =&gt; a - b);
+  let count = 0;
+  for (let i = 0; i &lt; arr.length - 2; i++) {
+    let start = i + 1, end = arr.length - 1;
+    while (start &lt; end) {
+      if (arr[i] + arr[start] + arr[end] &lt; target) {
+        count += end - start; // every element between start..end also works
+        start++;
+      } else end--;
+    }
+  }
+  return count;
+}
+
+function subarraysWithProductLessThan(arr, target) {
+  let product = 1, start = 0, count = 0;
+  for (let end = 0; end &lt; arr.length; end++) {
+    product *= arr[end];
+    while (product &gt;= target &amp;&amp; start &lt;= end) product /= arr[start++];
+    count += end - start + 1; // subarrays ending at `end`
+  }
+  return count;
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Dutch National Flag (0s/1s/2s)</span><span class="note">low / i / high; 0s to front, 2s to back in one pass.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/02-two-pointers.js</span><button class="copybtn">Copy</button></figcaption><pre>function dutchFlagSort(arr) {
+  let low = 0, high = arr.length - 1, i = 0;
+  while (i &lt;= high) {
+    if (arr[i] === 0) { [arr[i], arr[low]] = [arr[low], arr[i]]; i++; low++; }
+    else if (arr[i] === 1) i++;
+    else { [arr[i], arr[high]] = [arr[high], arr[i]]; high--; }
+  }
+  return arr;
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">4Sum · Backspace Compare · Min Window Sort</span><span class="note">Quads = two fixes + two pointers; backspace compares from the end.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/02-two-pointers.js</span><button class="copybtn">Copy</button></figcaption><pre>function quadrupleSumToTarget(arr, target) {
+  arr.sort((a, b) =&gt; a - b);
+  const quads = [];
+  for (let i = 0; i &lt; arr.length - 3; i++) {
+    if (i &gt; 0 &amp;&amp; arr[i] === arr[i - 1]) continue;
+    for (let j = i + 1; j &lt; arr.length - 2; j++) {
+      if (j &gt; i + 1 &amp;&amp; arr[j] === arr[j - 1]) continue;
+      let start = j + 1, end = arr.length - 1;
+      while (start &lt; end) {
+        const sum = arr[i] + arr[j] + arr[start] + arr[end];
+        if (sum === target) {
+          quads.push([arr[i], arr[j], arr[start], arr[end]]);
+          start++; end--;
+          while (start &lt; end &amp;&amp; arr[start] === arr[start - 1]) start++;
+          while (start &lt; end &amp;&amp; arr[end] === arr[end + 1]) end--;
+        } else if (sum &lt; target) start++;
+        else end--;
+      }
+    }
+  }
+  return quads;
+}
+
+function backspaceCompare(str1, str2) {
+  const nextValid = (str, index) =&gt; {
+    let backspaces = 0;
+    while (index &gt;= 0) {
+      if (str[index] === '#') backspaces++;
+      else if (backspaces &gt; 0) backspaces--;
+      else break;
+      index--;
+    }
+    return index;
+  };
+  let i = str1.length - 1, j = str2.length - 1;
+  while (i &gt;= 0 || j &gt;= 0) {
+    i = nextValid(str1, i);
+    j = nextValid(str2, j);
+    if (i &lt; 0 &amp;&amp; j &lt; 0) return true;
+    if (i &lt; 0 || j &lt; 0) return false;
+    if (str1[i] !== str2[j]) return false;
+    i--; j--;
+  }
+  return true;
+}
+
+function minWindowSort(arr) {
+  let low = 0, high = arr.length - 1;
+  while (low &lt; arr.length - 1 &amp;&amp; arr[low] &lt;= arr[low + 1]) low++;
+  if (low === arr.length - 1) return 0; // already sorted
+  while (high &gt; 0 &amp;&amp; arr[high] &gt;= arr[high - 1]) high--;
+  let subMax = -Infinity, subMin = Infinity;
+  for (let k = low; k &lt;= high; k++) {
+    subMax = Math.max(subMax, arr[k]);
+    subMin = Math.min(subMin, arr[k]);
+  }
+  while (low &gt; 0 &amp;&amp; arr[low - 1] &gt; subMin) low--;
+  while (high &lt; arr.length - 1 &amp;&amp; arr[high + 1] &lt; subMax) high++;
+  return high - low + 1;
+}</pre></figure></details>
+        </div></div>
+        <div class="cx"><div class="box"><span>Pair</span> <b>O(N)</b></div><div class="box"><span>Triplet</span> <b>O(N²)</b></div><div class="box"><span>Quad</span> <b>O(N³)</b></div><div class="box"><span>Space</span> <b>O(1)</b></div></div>
+      </div>
+    </article>
+
+    <!-- 03 -->
+    <article class="card" id="p3" data-title="Fast Slow Pointers hare tortoise linked list cycle middle palindrome happy number">
+      <header>
+        <div class="toprow"><div class="idx">PATTERN 03</div><button class="studybtn" data-id="p3"><span class="tick">○</span><span class="lbl">Mark studied</span></button></div>
+        <h3>Fast &amp; Slow Pointers</h3>
+        <p class="tag">Two pointers move at different speeds (hare &amp; tortoise). If a cycle exists, the fast pointer laps the slow one and they meet — all in O(1) space.</p>
+      </header>
+      <div class="body">
+        <div><div class="block-label">How it works</div><div class="anim" data-anim="fastslow"></div></div>
+        <div><div class="block-label">Recognize it when</div><div class="triggers"><span class="chip">linked list cycle</span><span class="chip">does it loop?</span><span class="chip">find the middle</span><span class="chip">palindrome list</span><span class="chip">happy number</span></div></div>
+        <div class="insight"><b>Why it works:</b> in a loop the gap shrinks by one each step, so collision is guaranteed. To find the <b>cycle start</b>: measure length K, advance one pointer K nodes, then move both together.</div>
+        <figure class="code"><figcaption><span>cycle detection · template</span><button class="copybtn">Copy</button></figcaption><pre><span class="k">let</span> slow = head, fast = head;
+<span class="k">while</span> (fast !== null &amp;&amp; fast.next !== null) {
+  slow = slow.next;             <span class="c">// 1 step</span>
+  fast = fast.next.next;        <span class="c">// 2 steps</span>
+  <span class="k">if</span> (slow === fast) <span class="k">return</span> true;   <span class="c">// met → cycle</span>
+}
+<span class="k">return</span> false;                     <span class="c">// fast hit the end → no cycle</span></pre></figure>
+        <div><div class="block-label">Drill these</div><div class="plist">
+          <details class="prob easy"><summary><span class="pill easy">easy</span><div><span class="name">LinkedList Cycle · Middle of the LinkedList</span><span class="note">When fast reaches the end, slow sits on the middle.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/03-fast-slow-pointers.js</span><button class="copybtn">Copy</button></figcaption><pre>function hasCycle(head) {
+  let slow = head, fast = head;
+  while (fast &amp;&amp; fast.next) {
+    slow = slow.next;
+    fast = fast.next.next;
+    if (slow === fast) return true;
+  }
+  return false;
+}
+
+function middleOfList(head) {
+  let slow = head, fast = head;
+  while (fast &amp;&amp; fast.next) { slow = slow.next; fast = fast.next.next; }
+  return slow;
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Start of LinkedList Cycle</span><span class="note">Length K, then two pointers K apart meet at the entry.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/03-fast-slow-pointers.js</span><button class="copybtn">Copy</button></figcaption><pre>function cycleLength(head) {
+  let slow = head, fast = head;
+  while (fast &amp;&amp; fast.next) {
+    slow = slow.next;
+    fast = fast.next.next;
+    if (slow === fast) {
+      let cur = slow, len = 0;
+      do { cur = cur.next; len++; } while (cur !== slow);
+      return len;
+    }
+  }
+  return 0;
+}
+
+function findCycleStart(head) {
+  const len = cycleLength(head);
+  if (len === 0) return null;
+  let p1 = head, p2 = head;
+  for (let i = 0; i &lt; len; i++) p2 = p2.next; // move p2 ahead by cycle length
+  while (p1 !== p2) { p1 = p1.next; p2 = p2.next; }
+  return p1;
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Happy Number</span><span class="note">"Sum of squared digits" is a sequence; unhappy numbers cycle without hitting 1.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/03-fast-slow-pointers.js</span><button class="copybtn">Copy</button></figcaption><pre>function isHappyNumber(num) {
+  const squareSum = (n) =&gt; {
+    let sum = 0;
+    while (n &gt; 0) { const d = n % 10; sum += d * d; n = Math.floor(n / 10); }
+    return sum;
+  };
+  let slow = num, fast = num;
+  do {
+    slow = squareSum(slow);
+    fast = squareSum(squareSum(fast));
+  } while (slow !== fast);
+  return slow === 1;
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Palindrome LinkedList · Rearrange LinkedList</span><span class="note">Find middle, reverse the second half, compare / interleave.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/03-fast-slow-pointers.js</span><button class="copybtn">Copy</button></figcaption><pre>function reverse(head) {
+  let prev = null, cur = head;
+  while (cur) { const next = cur.next; cur.next = prev; prev = cur; cur = next; }
+  return prev;
+}
+
+function isPalindromicList(head) {
+  if (!head || !head.next) return true;
+  // find middle
+  let slow = head, fast = head;
+  while (fast &amp;&amp; fast.next) { slow = slow.next; fast = fast.next.next; }
+  // reverse second half
+  let secondHead = reverse(slow);
+  const copy = secondHead;
+  let p1 = head, p2 = secondHead, isPalindrome = true;
+  while (p1 &amp;&amp; p2) {
+    if (p1.value !== p2.value) { isPalindrome = false; break; }
+    p1 = p1.next; p2 = p2.next;
+  }
+  reverse(copy); // restore
+  return isPalindrome;
+}
+
+function reorderList(head) {
+  if (!head || !head.next) return head;
+  let slow = head, fast = head;
+  while (fast &amp;&amp; fast.next) { slow = slow.next; fast = fast.next.next; }
+  let second = reverse(slow);
+  let first = head;
+  while (first &amp;&amp; second) {
+    let tmp = first.next; first.next = second; first = tmp;
+    tmp = second.next; second.next = first; second = tmp;
+  }
+  if (first) first.next = null;
+  return head;
+}</pre></figure></details>
+        </div></div>
+        <div class="cx"><div class="box"><span>Time</span> <b>O(N)</b></div><div class="box"><span>Space</span> <b>O(1)</b></div></div>
+      </div>
+    </article>
+
+    <!-- 04 -->
+    <article class="card" id="p4" data-title="Merge Intervals overlap meeting rooms appointments free time cpu load schedule">
+      <header>
+        <div class="toprow"><div class="idx">PATTERN 04</div><button class="studybtn" data-id="p4"><span class="tick">○</span><span class="lbl">Mark studied</span></button></div>
+        <h3>Merge Intervals</h3>
+        <p class="tag">Anything about overlapping ranges. Sort by start, then sweep once: intervals overlap when the next start ≤ current end. A min-heap on end-times handles "how many at once".</p>
+      </header>
+      <div class="body">
+        <div><div class="block-label">How it works</div><div class="anim" data-anim="intervals"></div></div>
+        <div><div class="block-label">Recognize it when</div><div class="triggers"><span class="chip">intervals</span><span class="chip">overlap</span><span class="chip">merge</span><span class="chip">meeting rooms</span><span class="chip">appointments</span><span class="chip">free time</span></div></div>
+        <div class="insight"><b>Six overlap cases collapse to one test:</b> after sorting by start, <code>b.start ≤ a.end</code> means overlap — merge into <code>[a.start, max(a.end, b.end)]</code>. For concurrency counting, track the smallest end-time in a <b>min-heap</b>.</div>
+        <figure class="code"><figcaption><span>merge overlapping · template</span><button class="copybtn">Copy</button></figcaption><pre>intervals.sort((a, b) =&gt; a[0] - b[0]);
+<span class="k">const</span> merged = [];
+<span class="k">let</span> [start, end] = intervals[0];
+<span class="k">for</span> (<span class="k">let</span> i = 1; i &lt; intervals.length; i++) {
+  <span class="k">const</span> [s, e] = intervals[i];
+  <span class="k">if</span> (s &lt;= end) end = Math.max(end, e);   <span class="c">// overlap → extend</span>
+  <span class="k">else</span> { merged.push([start, end]); [start, end] = [s, e]; }
+}
+merged.push([start, end]);
+<span class="k">return</span> merged;</pre></figure>
+        <div><div class="block-label">Drill these</div><div class="plist">
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Merge Intervals · Insert Interval</span><span class="note">Insert: skip those ending before the new start, merge the overlapping run, append the rest.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/04-merge-intervals.js</span><button class="copybtn">Copy</button></figcaption><pre>function mergeIntervals(intervals) {
+  if (intervals.length &lt; 2) return intervals;
+  intervals.sort((a, b) =&gt; a[0] - b[0]);
+  const merged = [];
+  let [start, end] = intervals[0];
+  for (let i = 1; i &lt; intervals.length; i++) {
+    const [s, e] = intervals[i];
+    if (s &lt;= end) end = Math.max(end, e); // overlap -&gt; extend
+    else { merged.push([start, end]); [start, end] = [s, e]; }
+  }
+  merged.push([start, end]);
+  return merged;
+}
+
+function insertInterval(intervals, newInterval) {
+  const merged = [];
+  let i = 0, [ns, ne] = newInterval;
+  while (i &lt; intervals.length &amp;&amp; intervals[i][1] &lt; ns) merged.push(intervals[i++]);
+  while (i &lt; intervals.length &amp;&amp; intervals[i][0] &lt;= ne) {
+    ns = Math.min(ns, intervals[i][0]);
+    ne = Math.max(ne, intervals[i][1]);
+    i++;
+  }
+  merged.push([ns, ne]);
+  while (i &lt; intervals.length) merged.push(intervals[i++]);
+  return merged;
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Intervals Intersection</span><span class="note">Overlap = <code>[max(starts), min(ends)]</code>; advance whichever ends first.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/04-merge-intervals.js</span><button class="copybtn">Copy</button></figcaption><pre>function intervalsIntersection(a, b) {
+  const result = [];
+  let i = 0, j = 0;
+  while (i &lt; a.length &amp;&amp; j &lt; b.length) {
+    const start = Math.max(a[i][0], b[j][0]);
+    const end = Math.min(a[i][1], b[j][1]);
+    if (start &lt;= end) result.push([start, end]);
+    if (a[i][1] &lt; b[j][1]) i++; else j++;
+  }
+  return result;
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Conflicting Appointments</span><span class="note">Sort, then any <code>start &lt; prevEnd</code> is a conflict.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/04-merge-intervals.js</span><button class="copybtn">Copy</button></figcaption><pre>function canAttendAll(appointments) {
+  appointments.sort((a, b) =&gt; a[0] - b[0]);
+  for (let i = 1; i &lt; appointments.length; i++) {
+    if (appointments[i][0] &lt; appointments[i - 1][1]) return false;
+  }
+  return true;
+}</pre></figure></details>
+          <details class="prob hard"><summary><span class="pill hard">hard</span><div><span class="name">Minimum Meeting Rooms · Max CPU Load</span><span class="note">Min-heap of end times; heap size = rooms / concurrent load.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/04-merge-intervals.js</span><button class="copybtn">Copy</button></figcaption><pre>function minMeetingRooms(meetings) {
+  if (meetings.length === 0) return 0;
+  meetings.sort((a, b) =&gt; a[0] - b[0]);
+  const endTimes = MinHeap(); // heap of end times of active meetings
+  let maxRooms = 0;
+  for (const [start, end] of meetings) {
+    while (!endTimes.isEmpty() &amp;&amp; endTimes.peek() &lt;= start) endTimes.pop();
+    endTimes.push(end);
+    maxRooms = Math.max(maxRooms, endTimes.size());
+  }
+  return maxRooms;
+}
+
+function maxCPULoad(jobs) {
+  jobs.sort((a, b) =&gt; a[0] - b[0]);
+  const heap = MinHeap((x, y) =&gt; x[1] - y[1]); // by end time
+  let current = 0, max = 0;
+  for (const job of jobs) {
+    while (!heap.isEmpty() &amp;&amp; heap.peek()[1] &lt;= job[0]) current -= heap.pop()[2];
+    heap.push(job);
+    current += job[2];
+    max = Math.max(max, current);
+  }
+  return max;
+}</pre></figure></details>
+          <details class="prob hard"><summary><span class="pill hard">hard</span><div><span class="name">Employee Free Time</span><span class="note">Merge all intervals; the gaps between blocks are the free time.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/04-merge-intervals.js</span><button class="copybtn">Copy</button></figcaption><pre>function employeeFreeTime(schedules) {
+  const all = [];
+  for (const emp of schedules) for (const iv of emp) all.push(iv);
+  all.sort((a, b) =&gt; a[0] - b[0]);
+  const free = [];
+  let end = all[0][1];
+  for (let i = 1; i &lt; all.length; i++) {
+    if (all[i][0] &gt; end) { free.push([end, all[i][0]]); end = all[i][1]; }
+    else end = Math.max(end, all[i][1]);
+  }
+  return free;
+}</pre></figure></details>
+        </div></div>
+        <div class="cx"><div class="box"><span>Time</span> <b>O(N log N)</b></div><div class="box"><span>Space</span> <b>O(N)</b></div></div>
+      </div>
+    </article>
+
+    <!-- 05 -->
+    <article class="card" id="p5" data-title="Cyclic Sort numbers in range missing duplicate corrupt smallest positive no extra space">
+      <header>
+        <div class="toprow"><div class="idx">PATTERN 05</div><button class="studybtn" data-id="p5"><span class="tick">○</span><span class="lbl">Mark studied</span></button></div>
+        <h3>Cyclic Sort</h3>
+        <p class="tag">When numbers live in a known range [1..n], each value has a natural home index. Swap each value to <code>value − 1</code> in one pass; whatever is out of place afterward reveals the missing/duplicate number.</p>
+      </header>
+      <div class="body">
+        <div><div class="block-label">How it works</div><div class="anim" data-anim="cyclic"></div></div>
+        <div><div class="block-label">Recognize it when</div><div class="triggers"><span class="chip">numbers in range 1..n</span><span class="chip">missing number</span><span class="chip">duplicate</span><span class="chip">O(n) time</span><span class="chip">no extra space</span></div></div>
+        <div class="insight"><b>Key move:</b> don't advance <code>i</code> after a swap — the value you just received may also be misplaced. Advance only when index <code>i</code> already holds its correct value.</div>
+        <figure class="code"><figcaption><span>place each number · template</span><button class="copybtn">Copy</button></figcaption><pre><span class="k">let</span> i = 0;
+<span class="k">while</span> (i &lt; nums.length) {
+  <span class="k">const</span> j = nums[i] - 1;                 <span class="c">// correct home for nums[i]</span>
+  <span class="k">if</span> (nums[i] !== nums[j]) [nums[i], nums[j]] = [nums[j], nums[i]];
+  <span class="k">else</span> i++;
+}
+<span class="c">// first index where nums[i] !== i+1 is the answer</span>
+<span class="k">for</span> (i = 0; i &lt; nums.length; i++) <span class="k">if</span> (nums[i] !== i + 1) <span class="k">return</span> i + 1;</pre></figure>
+        <div><div class="block-label">Drill these</div><div class="plist">
+          <details class="prob easy"><summary><span class="pill easy">easy</span><div><span class="name">Cyclic Sort · Find the Missing Number</span><span class="note">Range 0..n → compare <code>nums[i]</code> to index <code>i</code>.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/05-cyclic-sort.js</span><button class="copybtn">Copy</button></figcaption><pre>function cyclicSort(nums) {
+  let i = 0;
+  while (i &lt; nums.length) {
+    const j = nums[i] - 1;
+    if (nums[i] !== nums[j]) [nums[i], nums[j]] = [nums[j], nums[i]];
+    else i++;
+  }
+  return nums;
+}
+
+function findMissingNumber(nums) {
+  let i = 0;
+  const n = nums.length;
+  while (i &lt; n) {
+    const j = nums[i];
+    if (nums[i] &lt; n &amp;&amp; nums[i] !== nums[j]) [nums[i], nums[j]] = [nums[j], nums[i]];
+    else i++;
+  }
+  for (i = 0; i &lt; n; i++) if (nums[i] !== i) return i;
+  return n;
+}</pre></figure></details>
+          <details class="prob easy"><summary><span class="pill easy">easy</span><div><span class="name">Find All Missing / All Duplicate Numbers</span><span class="note">Every <code>nums[i] !== i+1</code> flags a missing (index) or duplicate (value).</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/05-cyclic-sort.js</span><button class="copybtn">Copy</button></figcaption><pre>function findAllMissingNumbers(nums) {
+  let i = 0;
+  while (i &lt; nums.length) {
+    const j = nums[i] - 1;
+    if (nums[i] !== nums[j]) [nums[i], nums[j]] = [nums[j], nums[i]];
+    else i++;
+  }
+  const missing = [];
+  for (i = 0; i &lt; nums.length; i++) if (nums[i] !== i + 1) missing.push(i + 1);
+  return missing;
+}
+
+function findAllDuplicates(nums) {
+  let i = 0;
+  while (i &lt; nums.length) {
+    const j = nums[i] - 1;
+    if (nums[i] !== nums[j]) [nums[i], nums[j]] = [nums[j], nums[i]];
+    else i++;
+  }
+  const dups = [];
+  for (i = 0; i &lt; nums.length; i++) if (nums[i] !== i + 1) dups.push(nums[i]);
+  return dups.sort((a, b) =&gt; a - b);
+}</pre></figure></details>
+          <details class="prob easy"><summary><span class="pill easy">easy</span><div><span class="name">Find the Duplicate · Find the Corrupt Pair</span><span class="note">Duplicate also findable via fast/slow treating values as links.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/05-cyclic-sort.js</span><button class="copybtn">Copy</button></figcaption><pre>function findDuplicate(nums) {
+  let i = 0;
+  while (i &lt; nums.length) {
+    if (nums[i] !== i + 1) {
+      const j = nums[i] - 1;
+      if (nums[i] !== nums[j]) [nums[i], nums[j]] = [nums[j], nums[i]];
+      else return nums[i]; // both slots equal -&gt; duplicate
+    } else i++;
+  }
+  return -1;
+}
+
+function findCorruptPair(nums) {
+  let i = 0;
+  while (i &lt; nums.length) {
+    const j = nums[i] - 1;
+    if (nums[i] !== nums[j]) [nums[i], nums[j]] = [nums[j], nums[i]];
+    else i++;
+  }
+  for (i = 0; i &lt; nums.length; i++) if (nums[i] !== i + 1) return [nums[i], i + 1];
+  return [-1, -1];
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Smallest Missing Positive</span><span class="note">Ignore values ≤ 0 or &gt; n; first unfilled index is the answer.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/05-cyclic-sort.js</span><button class="copybtn">Copy</button></figcaption><pre>function firstMissingPositive(nums) {
+  let i = 0;
+  const n = nums.length;
+  while (i &lt; n) {
+    const j = nums[i] - 1;
+    if (nums[i] &gt; 0 &amp;&amp; nums[i] &lt;= n &amp;&amp; nums[i] !== nums[j]) {
+      [nums[i], nums[j]] = [nums[j], nums[i]];
+    } else i++;
+  }
+  for (i = 0; i &lt; n; i++) if (nums[i] !== i + 1) return i + 1;
+  return n + 1;
+}</pre></figure></details>
+          <details class="prob hard"><summary><span class="pill hard">hard</span><div><span class="name">First K Missing Positive Numbers</span><span class="note">Collect missing indices, extend past n while skipping seen extras.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/05-cyclic-sort.js</span><button class="copybtn">Copy</button></figcaption><pre>function firstKMissingPositive(nums, k) {
+  const n = nums.length;
+  let i = 0;
+  while (i &lt; n) {
+    const j = nums[i] - 1;
+    if (nums[i] &gt; 0 &amp;&amp; nums[i] &lt;= n &amp;&amp; nums[i] !== nums[j]) {
+      [nums[i], nums[j]] = [nums[j], nums[i]];
+    } else i++;
+  }
+  const missing = [];
+  const extras = new Set();
+  for (i = 0; i &lt; n &amp;&amp; missing.length &lt; k; i++) {
+    if (nums[i] !== i + 1) { missing.push(i + 1); extras.add(nums[i]); }
+  }
+  let candidate = n + 1;
+  while (missing.length &lt; k) {
+    if (!extras.has(candidate)) missing.push(candidate);
+    candidate++;
+  }
+  return missing;
+}</pre></figure></details>
+        </div></div>
+        <div class="cx"><div class="box"><span>Time</span> <b>O(n)</b></div><div class="box"><span>Space</span> <b>O(1)</b></div></div>
+      </div>
+    </article>
+
+    <!-- 06 -->
+    <article class="card" id="p6" data-title="In-place Reversal LinkedList reverse sub-list groups of k rotate three pointer">
+      <header>
+        <div class="toprow"><div class="idx">PATTERN 06</div><button class="studybtn" data-id="p6"><span class="tick">○</span><span class="lbl">Mark studied</span></button></div>
+        <h3>In-place Reversal of a LinkedList</h3>
+        <p class="tag">Reverse the links of a list (or a slice) by re-pointing each node backward as you walk, using three pointers and no extra memory.</p>
+      </header>
+      <div class="body">
+        <div><div class="block-label">How it works</div><div class="anim" data-anim="reverse"></div></div>
+        <div><div class="block-label">Recognize it when</div><div class="triggers"><span class="chip">reverse a linked list</span><span class="chip">reverse sub-list</span><span class="chip">in place</span><span class="chip">reverse in groups of k</span><span class="chip">rotate list</span></div></div>
+        <div class="insight"><b>Key move:</b> cache <code>next</code> before overwriting <code>current.next</code>. For sub-lists, remember the node before the reversed part and the node that becomes its new tail, then stitch back.</div>
+        <figure class="code"><figcaption><span>reverse links · template</span><button class="copybtn">Copy</button></figcaption><pre><span class="k">let</span> current = head, previous = null;
+<span class="k">while</span> (current !== null) {
+  <span class="k">const</span> next = current.next;   <span class="c">// cache before we clobber it</span>
+  current.next = previous;     <span class="c">// flip the link</span>
+  previous = current;          <span class="c">// advance the trail</span>
+  current = next;
+}
+<span class="k">return</span> previous;               <span class="c">// new head</span></pre></figure>
+        <div><div class="block-label">Drill these</div><div class="plist">
+          <details class="prob easy"><summary><span class="pill easy">easy</span><div><span class="name">Reverse a LinkedList</span><span class="note">The base three-pointer walk.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/06-linkedlist-reversal.js</span><button class="copybtn">Copy</button></figcaption><pre>function reverse(head) {
+  let prev = null, cur = head;
+  while (cur) {
+    const next = cur.next;
+    cur.next = prev;
+    prev = cur;
+    cur = next;
+  }
+  return prev;
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Reverse a Sub-list (p → q)</span><span class="note">Skip to p, reverse q−p+1 nodes, reconnect boundaries.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/06-linkedlist-reversal.js</span><button class="copybtn">Copy</button></figcaption><pre>function reverseSubList(head, p, q) {
+  if (p === q) return head;
+  let cur = head, prev = null, i = 1;
+  while (cur &amp;&amp; i &lt; p) { prev = cur; cur = cur.next; i++; }
+  const lastOfFirst = prev;      // node before the sub-list
+  const lastOfSub = cur;         // becomes the tail of the reversed sub-list
+  let next = null;
+  i = 0;
+  while (cur &amp;&amp; i &lt; q - p + 1) {
+    next = cur.next;
+    cur.next = prev;
+    prev = cur;
+    cur = next;
+    i++;
+  }
+  if (lastOfFirst) lastOfFirst.next = prev; else head = prev;
+  lastOfSub.next = cur;          // connect to the remainder
+  return head;
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Reverse every K-element Sub-list</span><span class="note">Loop the sub-list reversal; connect each block to the previous.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/06-linkedlist-reversal.js</span><button class="copybtn">Copy</button></figcaption><pre>function reverseEveryKElements(head, k) {
+  if (k &lt;= 1 || !head) return head;
+  let cur = head, prev = null;
+  while (true) {
+    const lastOfPrev = prev;
+    const lastOfSub = cur;
+    let next = null, i = 0;
+    while (cur &amp;&amp; i &lt; k) {
+      next = cur.next;
+      cur.next = prev;
+      prev = cur;
+      cur = next;
+      i++;
+    }
+    if (lastOfPrev) lastOfPrev.next = prev; else head = prev;
+    lastOfSub.next = cur;
+    if (!cur) break;
+    prev = lastOfSub;
+  }
+  return head;
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Reverse Alternating K · Rotate a LinkedList</span><span class="note">Reverse k, skip k. Rotate = circularize, break at <code>len − k%len</code>.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/06-linkedlist-reversal.js</span><button class="copybtn">Copy</button></figcaption><pre>function reverseAlternatingK(head, k) {
+  if (k &lt;= 1 || !head) return head;
+  let cur = head, prev = null;
+  while (cur) {
+    const lastOfPrev = prev;
+    const lastOfSub = cur;
+    let next = null, i = 0;
+    while (cur &amp;&amp; i &lt; k) {          // reverse k
+      next = cur.next;
+      cur.next = prev;
+      prev = cur;
+      cur = next;
+      i++;
+    }
+    if (lastOfPrev) lastOfPrev.next = prev; else head = prev;
+    lastOfSub.next = cur;
+    i = 0;
+    while (cur &amp;&amp; i &lt; k) { prev = cur; cur = cur.next; i++; } // skip k
+  }
+  return head;
+}
+
+function rotateList(head, k) {
+  if (!head || !head.next || k &lt;= 0) return head;
+  let last = head, length = 1;
+  while (last.next) { last = last.next; length++; }
+  last.next = head; // make it circular
+  k %= length;
+  const skip = length - k;
+  let newTail = head;
+  for (let i = 0; i &lt; skip - 1; i++) newTail = newTail.next;
+  const newHead = newTail.next;
+  newTail.next = null;
+  return newHead;
+}</pre></figure></details>
+        </div></div>
+        <div class="cx"><div class="box"><span>Time</span> <b>O(N)</b></div><div class="box"><span>Space</span> <b>O(1)</b></div></div>
+      </div>
+    </article>
+
+    <!-- 07 -->
+    <article class="card" id="p7" data-title="Tree BFS breadth first level order zigzag min depth right view connect siblings queue">
+      <header>
+        <div class="toprow"><div class="idx">PATTERN 07</div><button class="studybtn" data-id="p7"><span class="tick">○</span><span class="lbl">Mark studied</span></button></div>
+        <h3>Tree Breadth-First Search</h3>
+        <p class="tag">Traverse a tree level by level with a queue. The trick that makes it per-level: snapshot the queue's size at the top of each loop and process exactly that many nodes.</p>
+      </header>
+      <div class="body">
+        <div><div class="block-label">How it works</div><div class="anim" data-anim="bfs"></div></div>
+        <div><div class="block-label">Recognize it when</div><div class="triggers"><span class="chip">level order</span><span class="chip">level by level</span><span class="chip">each level</span><span class="chip">minimum depth</span><span class="chip">right/left view</span><span class="chip">connect siblings</span></div></div>
+        <div class="insight"><b>Key move:</b> <code>levelSize = queue.length</code> before the inner loop freezes the current level, so children you enqueue don't bleed into it.</div>
+        <figure class="code"><figcaption><span>level-order · template</span><button class="copybtn">Copy</button></figcaption><pre><span class="k">const</span> result = [], queue = [root];
+<span class="k">while</span> (queue.length &gt; 0) {
+  <span class="k">const</span> levelSize = queue.length, level = [];
+  <span class="k">for</span> (<span class="k">let</span> i = 0; i &lt; levelSize; i++) {
+    <span class="k">const</span> node = queue.shift();
+    level.push(node.value);
+    <span class="k">if</span> (node.left)  queue.push(node.left);
+    <span class="k">if</span> (node.right) queue.push(node.right);
+  }
+  result.push(level);
+}
+<span class="k">return</span> result;</pre></figure>
+        <div><div class="block-label">Drill these</div><div class="plist">
+          <details class="prob easy"><summary><span class="pill easy">easy</span><div><span class="name">Level Order &amp; Reverse Level Order</span><span class="note">Reverse = <code>unshift</code> each level to the front.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/07-tree-bfs.js</span><button class="copybtn">Copy</button></figcaption><pre>function levelOrder(root) {
+  const result = [];
+  if (!root) return result;
+  const queue = [root];
+  while (queue.length) {
+    const size = queue.length, level = [];
+    for (let i = 0; i &lt; size; i++) {
+      const node = queue.shift();
+      level.push(node.value);
+      if (node.left) queue.push(node.left);
+      if (node.right) queue.push(node.right);
+    }
+    result.push(level);
+  }
+  return result;
+}
+
+function reverseLevelOrder(root) {
+  const result = [];
+  if (!root) return result;
+  const queue = [root];
+  while (queue.length) {
+    const size = queue.length, level = [];
+    for (let i = 0; i &lt; size; i++) {
+      const node = queue.shift();
+      level.push(node.value);
+      if (node.left) queue.push(node.left);
+      if (node.right) queue.push(node.right);
+    }
+    result.unshift(level);
+  }
+  return result;
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Zigzag Traversal</span><span class="note">Flip a <code>leftToRight</code> flag; unshift on reverse levels.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/07-tree-bfs.js</span><button class="copybtn">Copy</button></figcaption><pre>function zigzagLevelOrder(root) {
+  const result = [];
+  if (!root) return result;
+  const queue = [root];
+  let leftToRight = true;
+  while (queue.length) {
+    const size = queue.length, level = [];
+    for (let i = 0; i &lt; size; i++) {
+      const node = queue.shift();
+      if (leftToRight) level.push(node.value);
+      else level.unshift(node.value);
+      if (node.left) queue.push(node.left);
+      if (node.right) queue.push(node.right);
+    }
+    result.push(level);
+    leftToRight = !leftToRight;
+  }
+  return result;
+}</pre></figure></details>
+          <details class="prob easy"><summary><span class="pill easy">easy</span><div><span class="name">Level Averages · Maximums · Minimum Depth</span><span class="note">Running sum/max per level; min depth returns at the first leaf.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/07-tree-bfs.js</span><button class="copybtn">Copy</button></figcaption><pre>function levelAverages(root) {
+  const result = [];
+  if (!root) return result;
+  const queue = [root];
+  while (queue.length) {
+    const size = queue.length;
+    let sum = 0;
+    for (let i = 0; i &lt; size; i++) {
+      const node = queue.shift();
+      sum += node.value;
+      if (node.left) queue.push(node.left);
+      if (node.right) queue.push(node.right);
+    }
+    result.push(sum / size);
+  }
+  return result;
+}
+
+function minDepth(root) {
+  if (!root) return 0;
+  const queue = [root];
+  let depth = 0;
+  while (queue.length) {
+    depth++;
+    const size = queue.length;
+    for (let i = 0; i &lt; size; i++) {
+      const node = queue.shift();
+      if (!node.left &amp;&amp; !node.right) return depth;
+      if (node.left) queue.push(node.left);
+      if (node.right) queue.push(node.right);
+    }
+  }
+  return depth;
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Connect Level-Order Siblings · Right View</span><span class="note">Remember previous node to set <code>.next</code>; right view = last of each level.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/07-tree-bfs.js</span><button class="copybtn">Copy</button></figcaption><pre>function connectLevelSiblings(root) {
+  if (!root) return root;
+  const queue = [root];
+  while (queue.length) {
+    const size = queue.length;
+    let prev = null;
+    for (let i = 0; i &lt; size; i++) {
+      const node = queue.shift();
+      if (prev) prev.next = node;
+      prev = node;
+      if (node.left) queue.push(node.left);
+      if (node.right) queue.push(node.right);
+    }
+  }
+  return root;
+}
+
+function rightView(root) {
+  const result = [];
+  if (!root) return result;
+  const queue = [root];
+  while (queue.length) {
+    const size = queue.length;
+    for (let i = 0; i &lt; size; i++) {
+      const node = queue.shift();
+      if (i === size - 1) result.push(node.value);
+      if (node.left) queue.push(node.left);
+      if (node.right) queue.push(node.right);
+    }
+  }
+  return result;
+}</pre></figure></details>
+        </div></div>
+        <div class="cx"><div class="box"><span>Time</span> <b>O(N)</b></div><div class="box"><span>Space</span> <b>O(W)</b> widest level</div></div>
+      </div>
+    </article>
+
+    <!-- 08 -->
+    <article class="card" id="p8" data-title="Tree DFS depth first root to leaf path sum sequence count paths diameter max path sum backtrack recursion">
+      <header>
+        <div class="toprow"><div class="idx">PATTERN 08</div><button class="studybtn" data-id="p8"><span class="tick">○</span><span class="lbl">Mark studied</span></button></div>
+        <h3>Tree Depth-First Search</h3>
+        <p class="tag">Recurse down each branch to a leaf, carrying state (remaining sum, current path). Space is O(H), the height — the recursion stack, not a queue.</p>
+      </header>
+      <div class="body">
+        <div><div class="block-label">How it works</div><div class="anim" data-anim="dfs"></div></div>
+        <div><div class="block-label">Recognize it when</div><div class="triggers"><span class="chip">root-to-leaf path</span><span class="chip">path sum</span><span class="chip">path sequence</span><span class="chip">count paths</span><span class="chip">tree diameter</span><span class="chip">max path sum</span></div></div>
+        <div class="insight"><b>Key move:</b> a leaf is <code>!node.left &amp;&amp; !node.right</code>. To collect all paths, push the node, recurse, then <b>pop on the way up</b> (backtrack). For diameter/max-sum, return a value up while updating a global.</div>
+        <figure class="code"><figcaption><span>root-to-leaf · template</span><button class="copybtn">Copy</button></figcaption><pre><span class="k">function</span> hasPath(node, sum) {
+  <span class="k">if</span> (node === null) <span class="k">return</span> false;
+  <span class="k">if</span> (node.value === sum &amp;&amp; !node.left &amp;&amp; !node.right) <span class="k">return</span> true;  <span class="c">// leaf</span>
+  <span class="k">return</span> hasPath(node.left,  sum - node.value)
+      || hasPath(node.right, sum - node.value);
+}</pre></figure>
+        <div><div class="block-label">Drill these</div><div class="plist">
+          <details class="prob easy"><summary><span class="pill easy">easy</span><div><span class="name">Binary Tree Path Sum (exists?)</span><span class="note">Subtract node value going down; check at the leaf.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/08-tree-dfs.js</span><button class="copybtn">Copy</button></figcaption><pre>function hasPathSum(node, sum) {
+  if (!node) return false;
+  if (node.value === sum &amp;&amp; !node.left &amp;&amp; !node.right) return true;
+  return hasPathSum(node.left, sum - node.value) ||
+         hasPathSum(node.right, sum - node.value);
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">All Paths for a Sum · Sum of Path Numbers</span><span class="note">Carry a path array (backtrack), or build <code>10*prev + val</code>.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/08-tree-dfs.js</span><button class="copybtn">Copy</button></figcaption><pre>function allPathsForSum(root, sum) {
+  const result = [];
+  const dfs = (node, remaining, path) =&gt; {
+    if (!node) return;
+    path.push(node.value);
+    if (node.value === remaining &amp;&amp; !node.left &amp;&amp; !node.right) {
+      result.push([...path]);
+    } else {
+      dfs(node.left, remaining - node.value, path);
+      dfs(node.right, remaining - node.value, path);
+    }
+    path.pop(); // backtrack
+  };
+  dfs(root, sum, []);
+  return result;
+}
+
+function sumOfPathNumbers(root) {
+  const dfs = (node, pathNum) =&gt; {
+    if (!node) return 0;
+    pathNum = pathNum * 10 + node.value;
+    if (!node.left &amp;&amp; !node.right) return pathNum;
+    return dfs(node.left, pathNum) + dfs(node.right, pathNum);
+  };
+  return dfs(root, 0);
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Path With Sequence · Count Paths for a Sum</span><span class="note">Count-paths sums every suffix of the current path at each node.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/08-tree-dfs.js</span><button class="copybtn">Copy</button></figcaption><pre>function hasPathSequence(root, sequence) {
+  const dfs = (node, index) =&gt; {
+    if (!node) return false;
+    if (index &gt;= sequence.length || node.value !== sequence[index]) return false;
+    if (!node.left &amp;&amp; !node.right &amp;&amp; index === sequence.length - 1) return true;
+    return dfs(node.left, index + 1) || dfs(node.right, index + 1);
+  };
+  return dfs(root, 0);
+}
+
+function countPathsForSum(root, S) {
+  const dfs = (node, path) =&gt; {
+    if (!node) return 0;
+    path.push(node.value);
+    let count = 0, sum = 0;
+    for (let i = path.length - 1; i &gt;= 0; i--) {
+      sum += path[i];
+      if (sum === S) count++;
+    }
+    count += dfs(node.left, path) + dfs(node.right, path);
+    path.pop(); // backtrack
+    return count;
+  };
+  return dfs(root, []);
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Tree Diameter</span><span class="note"><code>leftH + rightH</code> is a candidate; return <code>max(l,r)+1</code> upward.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/08-tree-dfs.js</span><button class="copybtn">Copy</button></figcaption><pre>function treeDiameter(root) {
+  let diameter = 0;
+  const height = (node) =&gt; {
+    if (!node) return 0;
+    const left = height(node.left);
+    const right = height(node.right);
+    diameter = Math.max(diameter, left + right + 1);
+    return Math.max(left, right) + 1;
+  };
+  height(root);
+  return diameter;
+}</pre></figure></details>
+          <details class="prob hard"><summary><span class="pill hard">hard</span><div><span class="name">Maximum Path Sum (any node to any node)</span><span class="note">Clamp negative children to 0; global = <code>left+right+val</code>.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/08-tree-dfs.js</span><button class="copybtn">Copy</button></figcaption><pre>function maxPathSum(root) {
+  let max = -Infinity;
+  const dfs = (node) =&gt; {
+    if (!node) return 0;
+    const left = Math.max(dfs(node.left), 0);   // ignore negative contributions
+    const right = Math.max(dfs(node.right), 0);
+    max = Math.max(max, left + right + node.value);
+    return Math.max(left, right) + node.value;
+  };
+  dfs(root);
+  return max;
+}</pre></figure></details>
+        </div></div>
+        <div class="cx"><div class="box"><span>Time</span> <b>O(N)</b></div><div class="box"><span>Space</span> <b>O(H)</b> stack</div></div>
+      </div>
+    </article>
+
+    <!-- 09 -->
+    <article class="card" id="p9" data-title="Two Heaps median stream sliding window median max heap min heap partition maximize capital">
+      <header>
+        <div class="toprow"><div class="idx">PATTERN 09</div><button class="studybtn" data-id="p9"><span class="tick">○</span><span class="lbl">Mark studied</span></button></div>
+        <h3>Two Heaps</h3>
+        <p class="tag">Split the data into a smaller half and a larger half. A max-heap holds the small half (top = largest small), a min-heap the large half (top = smallest large). The median lives at the tops.</p>
+      </header>
+      <div class="body">
+        <div><div class="block-label">How it works</div><div class="anim" data-anim="heaps"></div></div>
+        <div><div class="block-label">Recognize it when</div><div class="triggers"><span class="chip">median of a stream</span><span class="chip">sliding window median</span><span class="chip">smallest in one part, largest in other</span><span class="chip">schedule by profit</span></div></div>
+        <div class="insight"><b>Key move:</b> after each insert, rebalance so the heaps differ in size by at most 1 (keep the extra in the max-heap). Median = max-heap top (odd) or the average of both tops (even).</div>
+        <figure class="code"><figcaption><span>median of a stream · logic</span><button class="copybtn">Copy</button></figcaption><pre><span class="c">// maxHeap = smaller half, minHeap = larger half</span>
+<span class="k">function</span> insert(num) {
+  <span class="k">if</span> (maxHeap.isEmpty() || num &lt;= maxHeap.peek()) maxHeap.push(num);
+  <span class="k">else</span> minHeap.push(num);
+  <span class="k">if</span> (maxHeap.size() &gt; minHeap.size() + 1) minHeap.push(maxHeap.pop());
+  <span class="k">else</span> <span class="k">if</span> (minHeap.size() &gt; maxHeap.size())     maxHeap.push(minHeap.pop());
+}
+<span class="k">function</span> findMedian() {
+  <span class="k">return</span> maxHeap.size() === minHeap.size()
+    ? (maxHeap.peek() + minHeap.peek()) / 2
+    : maxHeap.peek();
+}</pre></figure>
+        <div><div class="block-label">Drill these</div><div class="plist">
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Median of a Number Stream</span><span class="note">Anchor problem — insert O(log N), median O(1).</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/09-two-heaps.js</span><button class="copybtn">Copy</button></figcaption><pre>class MedianFinder {
+  constructor() {
+    this.low = MaxHeap();  // smaller half (top = largest of the small)
+    this.high = MinHeap(); // larger half  (top = smallest of the large)
+  }
+  insert(num) {
+    if (this.low.isEmpty() || num &lt;= this.low.peek()) this.low.push(num);
+    else this.high.push(num);
+    // rebalance
+    if (this.low.size() &gt; this.high.size() + 1) this.high.push(this.low.pop());
+    else if (this.high.size() &gt; this.low.size()) this.low.push(this.high.pop());
+  }
+  findMedian() {
+    if (this.low.size() === this.high.size()) {
+      return (this.low.peek() + this.high.peek()) / 2;
+    }
+    return this.low.peek();
+  }
+}</pre></figure></details>
+          <details class="prob hard"><summary><span class="pill hard">hard</span><div><span class="name">Sliding Window Median</span><span class="note">Same two heaps; also remove the element leaving the window, then rebalance.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/09-two-heaps.js</span><button class="copybtn">Copy</button></figcaption><pre>function slidingWindowMedian(nums, k) {
+  const result = [];
+  for (let i = 0; i + k &lt;= nums.length; i++) {
+    const window = nums.slice(i, i + k).sort((a, b) =&gt; a - b);
+    const mid = Math.floor(k / 2);
+    result.push(k % 2 ? window[mid] : (window[mid - 1] + window[mid]) / 2);
+  }
+  return result;
+}</pre></figure></details>
+          <details class="prob hard"><summary><span class="pill hard">hard</span><div><span class="name">Maximize Capital (IPO) · Next Interval</span><span class="note">Heap by capital + heap by profit; greedily take the most profitable affordable project.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/09-two-heaps.js</span><button class="copybtn">Copy</button></figcaption><pre>function maximizeCapital(capital, profits, k, initialCapital) {
+  const n = capital.length;
+  const byCapital = MinHeap((a, b) =&gt; capital[a] - capital[b]); // project indices
+  const byProfit = MaxHeap((a, b) =&gt; profits[b] - profits[a]);
+  for (let i = 0; i &lt; n; i++) byCapital.push(i);
+  let available = initialCapital;
+  for (let c = 0; c &lt; k; c++) {
+    while (!byCapital.isEmpty() &amp;&amp; capital[byCapital.peek()] &lt;= available) {
+      byProfit.push(byCapital.pop());
+    }
+    if (byProfit.isEmpty()) break;
+    available += profits[byProfit.pop()];
+  }
+  return available;
+}</pre></figure></details>
+        </div></div>
+        <div class="cx"><div class="box"><span>Insert</span> <b>O(log N)</b></div><div class="box"><span>Median</span> <b>O(1)</b></div></div>
+      </div>
+    </article>
+
+    <!-- 10 -->
+    <article class="card" id="p10" data-title="Subsets permutations combinations generate parentheses abbreviations BFS build up backtracking">
+      <header>
+        <div class="toprow"><div class="idx">PATTERN 10</div><button class="studybtn" data-id="p10"><span class="tick">○</span><span class="lbl">Mark studied</span></button></div>
+        <h3>Subsets</h3>
+        <p class="tag">Generate all subsets / permutations / combinations by building on what you already have: start from a seed and, for each new element, extend every existing partial result.</p>
+      </header>
+      <div class="body">
+        <div><div class="block-label">How it works</div><div class="anim" data-anim="subsets"></div></div>
+        <div><div class="block-label">Recognize it when</div><div class="triggers"><span class="chip">all subsets</span><span class="chip">all permutations</span><span class="chip">all combinations</span><span class="chip">generate parentheses</span><span class="chip">every arrangement</span></div></div>
+        <div class="insight"><b>Key move:</b> subsets double each step (add num to every existing set). Permutations insert the new num at <b>every position</b> of each arrangement. With duplicates: sort first, extend only subsets created in the <em>previous</em> step.</div>
+        <figure class="code"><figcaption><span>all subsets (BFS) · template</span><button class="copybtn">Copy</button></figcaption><pre><span class="k">const</span> subsets = [[]];
+<span class="k">for</span> (<span class="k">const</span> num of nums) {
+  <span class="k">const</span> n = subsets.length;
+  <span class="k">for</span> (<span class="k">let</span> i = 0; i &lt; n; i++) {
+    subsets.push([...subsets[i], num]);   <span class="c">// extend every existing subset</span>
+  }
+}
+<span class="k">return</span> subsets;</pre></figure>
+        <div><div class="block-label">Drill these</div><div class="plist">
+          <details class="prob easy"><summary><span class="pill easy">easy</span><div><span class="name">Subsets</span><span class="note">The doubling template.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/10-subsets.js</span><button class="copybtn">Copy</button></figcaption><pre>function subsets(nums) {
+  const result = [[]];
+  for (const num of nums) {
+    const n = result.length;
+    for (let i = 0; i &lt; n; i++) result.push([...result[i], num]);
+  }
+  return result;
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Subsets With Duplicates</span><span class="note">Sort; on <code>num === prev</code>, only extend the last round's subsets.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/10-subsets.js</span><button class="copybtn">Copy</button></figcaption><pre>function subsetsWithDuplicates(nums) {
+  nums.sort((a, b) =&gt; a - b);
+  const result = [[]];
+  let start = 0;
+  for (let i = 0; i &lt; nums.length; i++) {
+    // if current == previous, only extend subsets added in the previous step
+    const from = (i &gt; 0 &amp;&amp; nums[i] === nums[i - 1]) ? start : 0;
+    const end = result.length;
+    start = end;
+    for (let j = from; j &lt; end; j++) result.push([...result[j], nums[i]]);
+  }
+  return result;
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Permutations · By Changing Case</span><span class="note">Insert num at every gap; for case-perms branch upper/lower.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/10-subsets.js</span><button class="copybtn">Copy</button></figcaption><pre>function permutations(nums) {
+  let perms = [[]];
+  for (const num of nums) {
+    const next = [];
+    for (const perm of perms) {
+      for (let i = 0; i &lt;= perm.length; i++) {
+        const copy = [...perm];
+        copy.splice(i, 0, num);
+        next.push(copy);
+      }
+    }
+    perms = next;
+  }
+  return perms;
+}
+
+function letterCasePermutations(str) {
+  let perms = [''];
+  for (const ch of str) {
+    const next = [];
+    for (const p of perms) {
+      if (ch &gt;= '0' &amp;&amp; ch &lt;= '9') next.push(p + ch);
+      else { next.push(p + ch.toLowerCase()); next.push(p + ch.toUpperCase()); }
+    }
+    perms = next;
+  }
+  return perms;
+}</pre></figure></details>
+          <details class="prob hard"><summary><span class="pill hard">hard</span><div><span class="name">Balanced Parentheses · Abbreviations</span><span class="note">Backtrack over partial strings; prune invalid branches early.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/10-subsets.js</span><button class="copybtn">Copy</button></figcaption><pre>function generateParentheses(n) {
+  const result = [];
+  const backtrack = (current, open, close) =&gt; {
+    if (current.length === 2 * n) { result.push(current); return; }
+    if (open &lt; n) backtrack(current + '(', open + 1, close);
+    if (close &lt; open) backtrack(current + ')', open, close + 1);
+  };
+  backtrack('', 0, 0);
+  return result;
+}</pre></figure></details>
+          <details class="prob hard"><summary><span class="pill hard">hard</span><div><span class="name">Evaluate Expression · Unique BSTs</span><span class="note">Divide at each operator/root; combine left &amp; right sub-results.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/10-subsets.js</span><button class="copybtn">Copy</button></figcaption><pre>function diffWaysToCompute(input) {
+  const memo = new Map();
+  const solve = (expr) =&gt; {
+    if (memo.has(expr)) return memo.get(expr);
+    if (/^\d+$/.test(expr)) return [parseInt(expr, 10)];
+    const res = [];
+    for (let i = 0; i &lt; expr.length; i++) {
+      const ch = expr[i];
+      if (ch === '+' || ch === '-' || ch === '*') {
+        for (const l of solve(expr.slice(0, i))) {
+          for (const r of solve(expr.slice(i + 1))) {
+            res.push(ch === '+' ? l + r : ch === '-' ? l - r : l * r);
+          }
+        }
+      }
+    }
+    memo.set(expr, res);
+    return res;
+  };
+  return solve(input).sort((a, b) =&gt; a - b);
+}
+
+function countUniqueBSTs(n) {
+  const dp = new Array(n + 1).fill(0);
+  dp[0] = dp[1] = 1;
+  for (let nodes = 2; nodes &lt;= n; nodes++) {
+    for (let root = 1; root &lt;= nodes; root++) {
+      dp[nodes] += dp[root - 1] * dp[nodes - root]; // left subtrees × right subtrees
+    }
+  }
+  return dp[n];
+}</pre></figure></details>
+        </div></div>
+        <div class="cx"><div class="box"><span>Subsets</span> <b>O(N·2ᴺ)</b></div><div class="box"><span>Permutations</span> <b>O(N·N!)</b></div></div>
+      </div>
+    </article>
+
+    <!-- 11 -->
+    <article class="card" id="p11" data-title="Modified Binary Search sorted find ceiling next letter rotated bitonic order agnostic log n">
+      <header>
+        <div class="toprow"><div class="idx">PATTERN 11</div><button class="studybtn" data-id="p11"><span class="tick">○</span><span class="lbl">Mark studied</span></button></div>
+        <h3>Modified Binary Search</h3>
+        <p class="tag">Any sorted structure + "find something" = halve the search space each step. Master the base loop, then adapt the comparison for ceilings, rotations, and unknown sort order.</p>
+      </header>
+      <div class="body">
+        <div><div class="block-label">How it works</div><div class="anim" data-anim="binsearch"></div></div>
+        <div><div class="block-label">Recognize it when</div><div class="triggers"><span class="chip">sorted array / matrix</span><span class="chip">find element or index</span><span class="chip">ceiling / next letter</span><span class="chip">rotated sorted</span><span class="chip">O(log n)</span></div></div>
+        <div class="insight"><b>Key move:</b> <code>mid = start + (end − start) / 2</code> avoids overflow. Order-agnostic: peek at <code>arr[start]</code> vs <code>arr[end]</code> to learn direction, then flip the comparison.</div>
+        <figure class="code"><figcaption><span>order-agnostic search · template</span><button class="copybtn">Copy</button></figcaption><pre><span class="k">let</span> start = 0, end = arr.length - 1;
+<span class="k">const</span> asc = arr[start] &lt; arr[end];
+<span class="k">while</span> (start &lt;= end) {
+  <span class="k">const</span> mid = start + Math.floor((end - start) / 2);
+  <span class="k">if</span> (arr[mid] === key) <span class="k">return</span> mid;
+  <span class="k">if</span> (asc ? key &lt; arr[mid] : key &gt; arr[mid]) end = mid - 1;
+  <span class="k">else</span> start = mid + 1;
+}
+<span class="k">return</span> -1;</pre></figure>
+        <div><div class="block-label">Drill these</div><div class="plist">
+          <details class="prob easy"><summary><span class="pill easy">easy</span><div><span class="name">Order-agnostic Binary Search</span><span class="note">Detect direction, then standard halving.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/11-modified-binary-search.js</span><button class="copybtn">Copy</button></figcaption><pre>function orderAgnosticSearch(arr, key) {
+  let start = 0, end = arr.length - 1;
+  const asc = arr[start] &lt; arr[end];
+  while (start &lt;= end) {
+    const mid = start + Math.floor((end - start) / 2);
+    if (arr[mid] === key) return mid;
+    if (asc ? key &lt; arr[mid] : key &gt; arr[mid]) end = mid - 1;
+    else start = mid + 1;
+  }
+  return -1;
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Ceiling / Floor · Next Letter</span><span class="note">On "not found", <code>start</code> lands on the ceiling index (wrap for next-letter).</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/11-modified-binary-search.js</span><button class="copybtn">Copy</button></figcaption><pre>function ceilingOfNumber(arr, key) {
+  if (key &gt; arr[arr.length - 1]) return -1;
+  let start = 0, end = arr.length - 1;
+  while (start &lt;= end) {
+    const mid = start + Math.floor((end - start) / 2);
+    if (key &lt; arr[mid]) end = mid - 1;
+    else if (key &gt; arr[mid]) start = mid + 1;
+    else return mid;
+  }
+  return start; // start is the ceiling index once the loop exits
+}
+
+function nextLetter(letters, key) {
+  let start = 0, end = letters.length - 1;
+  while (start &lt;= end) {
+    const mid = start + Math.floor((end - start) / 2);
+    if (key &lt; letters[mid]) end = mid - 1;
+    else start = mid + 1;
+  }
+  return letters[start % letters.length];
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Number Range · Search Rotated Array</span><span class="note">Range = two searches. Rotated: one half is always sorted — pick it.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/11-modified-binary-search.js</span><button class="copybtn">Copy</button></figcaption><pre>function numberRange(arr, key) {
+  const find = (findFirst) =&gt; {
+    let idx = -1, start = 0, end = arr.length - 1;
+    while (start &lt;= end) {
+      const mid = start + Math.floor((end - start) / 2);
+      if (key &lt; arr[mid]) end = mid - 1;
+      else if (key &gt; arr[mid]) start = mid + 1;
+      else { idx = mid; if (findFirst) end = mid - 1; else start = mid + 1; }
+    }
+    return idx;
+  };
+  return [find(true), find(false)];
+}
+
+function searchRotated(arr, key) {
+  let start = 0, end = arr.length - 1;
+  while (start &lt;= end) {
+    const mid = start + Math.floor((end - start) / 2);
+    if (arr[mid] === key) return mid;
+    if (arr[start] &lt;= arr[mid]) {          // left half is sorted
+      if (key &gt;= arr[start] &amp;&amp; key &lt; arr[mid]) end = mid - 1;
+      else start = mid + 1;
+    } else {                                // right half is sorted
+      if (key &gt; arr[mid] &amp;&amp; key &lt;= arr[end]) start = mid + 1;
+      else end = mid - 1;
+    }
+  }
+  return -1;
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Search a Bitonic Array</span><span class="note">Binary-search the peak, then search each monotonic side.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/11-modified-binary-search.js</span><button class="copybtn">Copy</button></figcaption><pre>function findMaxInBitonic(arr) {
+  let start = 0, end = arr.length - 1;
+  while (start &lt; end) {
+    const mid = start + Math.floor((end - start) / 2);
+    if (arr[mid] &gt; arr[mid + 1]) end = mid;   // peak is at mid or to the left
+    else start = mid + 1;                     // peak is to the right
+  }
+  return arr[start];
+}</pre></figure></details>
+        </div></div>
+        <div class="cx"><div class="box"><span>Time</span> <b>O(log N)</b></div><div class="box"><span>Space</span> <b>O(1)</b></div></div>
+      </div>
+    </article>
+
+    <!-- 12 -->
+    <article class="card" id="p12" data-title="Bitwise XOR single number missing number complement flip invert matrix pairs cancel">
+      <header>
+        <div class="toprow"><div class="idx">PATTERN 12</div><button class="studybtn" data-id="p12"><span class="tick">○</span><span class="lbl">Mark studied</span></button></div>
+        <h3>Bitwise XOR</h3>
+        <p class="tag">XOR cancels pairs: <code>a ^ a = 0</code>, <code>a ^ 0 = a</code>, and it's commutative &amp; associative. XOR a whole collection and everything appearing twice vanishes, leaving the odd one out — no extra space, no overflow.</p>
+      </header>
+      <div class="body">
+        <div><div class="block-label">How it works</div><div class="anim" data-anim="xor"></div></div>
+        <div><div class="block-label">Recognize it when</div><div class="triggers"><span class="chip">every number appears twice except…</span><span class="chip">missing number</span><span class="chip">single number</span><span class="chip">complement</span><span class="chip">flip bits</span></div></div>
+        <div class="insight"><b>Two single numbers?</b> XOR everything → <code>n1 ^ n2</code>. Isolate any set bit (the rightmost 1), partition all numbers by that bit into two groups, XOR each group to recover both singles.</div>
+        <figure class="code"><figcaption><span>single number · template</span><button class="copybtn">Copy</button></figcaption><pre><span class="k">let</span> x = 0;
+<span class="k">for</span> (<span class="k">const</span> n of nums) x ^= n;   <span class="c">// pairs cancel, single survives</span>
+<span class="k">return</span> x;
+
+<span class="c">// missing number in [1..n] without overflow:</span>
+<span class="c">// XOR of 1..n  ^  XOR of the array  =  the missing value</span></pre></figure>
+        <div><div class="block-label">Drill these</div><div class="plist">
+          <details class="prob easy"><summary><span class="pill easy">easy</span><div><span class="name">Missing Number · Single Number</span><span class="note">XOR beats the sum formula — it can't overflow.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/12-bitwise-xor.js</span><button class="copybtn">Copy</button></figcaption><pre>function findMissingNumber(arr) {
+  const n = arr.length + 1;
+  let x1 = 0;
+  for (let i = 1; i &lt;= n; i++) x1 ^= i;   // XOR of 1..n
+  let x2 = 0;
+  for (const v of arr) x2 ^= v;           // XOR of the array
+  return x1 ^ x2;                          // survivors cancel; missing remains
+}
+
+function singleNumber(arr) {
+  let x = 0;
+  for (const v of arr) x ^= v;
+  return x;
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Two Single Numbers</span><span class="note">Partition by a differing bit, XOR each group.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/12-bitwise-xor.js</span><button class="copybtn">Copy</button></figcaption><pre>function twoSingleNumbers(nums) {
+  let n1xn2 = 0;
+  for (const v of nums) n1xn2 ^= v;       // = num1 ^ num2
+  // isolate the rightmost set bit — a bit where num1 and num2 differ
+  const rightmostSetBit = n1xn2 &amp; -n1xn2;
+  let num1 = 0, num2 = 0;
+  for (const v of nums) {
+    if (v &amp; rightmostSetBit) num1 ^= v;   // group A
+    else num2 ^= v;                        // group B
+  }
+  return [num1, num2].sort((a, b) =&gt; a - b);
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Complement of Base-10 Number</span><span class="note"><code>complement = num ^ allBitsSet</code>, allBitsSet = <code>2^bits − 1</code>.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/12-bitwise-xor.js</span><button class="copybtn">Copy</button></figcaption><pre>function bitwiseComplement(num) {
+  if (num === 0) return 1;
+  let bitCount = 0, n = num;
+  while (n &gt; 0) { bitCount++; n &gt;&gt;= 1; }
+  const allBitsSet = Math.pow(2, bitCount) - 1;
+  return num ^ allBitsSet;                 // complement = num ^ allBitsSet
+}</pre></figure></details>
+          <details class="prob hard"><summary><span class="pill hard">hard</span><div><span class="name">Flip and Invert Binary Matrix</span><span class="note">Reverse each row, then XOR each bit with 1.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/12-bitwise-xor.js</span><button class="copybtn">Copy</button></figcaption><pre>function flipAndInvertMatrix(matrix) {
+  return matrix.map((row) =&gt; row.reverse().map((bit) =&gt; bit ^ 1));
+}</pre></figure></details>
+        </div></div>
+        <div class="cx"><div class="box"><span>Time</span> <b>O(N)</b></div><div class="box"><span>Space</span> <b>O(1)</b></div></div>
+      </div>
+    </article>
+
+    <!-- 13 -->
+    <article class="card ext" id="p13" data-title="Top K Elements kth largest smallest most frequent k closest connect ropes heap size k frequency sort">
+      <header>
+        <div class="toprow"><div class="idx">PATTERN 13</div><button class="studybtn" data-id="p13"><span class="tick">○</span><span class="lbl">Mark studied</span></button></div>
+        <h3>Top 'K' Elements</h3>
+        <p class="tag">Whenever you need the top / smallest / most-frequent K of something, hold a heap of size K instead of sorting everything. For the K largest use a min-heap (evict the smallest); for the K smallest use a max-heap.</p>
+      </header>
+      <div class="body">
+        <div><div class="block-label">How it works</div><div class="anim" data-anim="topk"></div></div>
+        <div><div class="block-label">Recognize it when</div><div class="triggers"><span class="chip">top K</span><span class="chip">K largest / smallest</span><span class="chip">K most frequent</span><span class="chip">K closest</span><span class="chip">running Kth largest</span></div></div>
+        <div class="insight"><b>Key move:</b> push every element; whenever the heap exceeds size K, pop the top. A <b>min</b>-heap keeps the K largest (its top is the weakest survivor = the Kth largest). Flip to a max-heap for the K smallest.</div>
+        <figure class="code"><figcaption><span>Kth largest · template</span><button class="copybtn">Copy</button></figcaption><pre><span class="k">const</span> heap = new MinHeap();          <span class="c">// smallest of the K largest on top</span>
+<span class="k">for</span> (<span class="k">const</span> n of nums) {
+  heap.push(n);
+  <span class="k">if</span> (heap.size() &gt; k) heap.pop();     <span class="c">// evict the smallest</span>
+}
+<span class="k">return</span> heap.peek();                    <span class="c">// the Kth largest</span></pre></figure>
+        <div><div class="block-label">Drill these</div><div class="plist">
+          <details class="prob easy"><summary><span class="pill easy">easy</span><div><span class="name">Kth Largest / Smallest Number</span><span class="note">Min-heap of size k (largest) / max-heap of size k (smallest).</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/13-top-k-elements.js</span><button class="copybtn">Copy</button></figcaption><pre>function findKthLargest(nums, k) {
+  const heap = MinHeap(); // smallest of the K largest stays on top
+  for (const n of nums) {
+    heap.push(n);
+    if (heap.size() &gt; k) heap.pop();
+  }
+  return heap.peek();
+}
+
+function findKthSmallest(nums, k) {
+  const heap = MaxHeap(); // largest of the K smallest stays on top
+  for (const n of nums) {
+    heap.push(n);
+    if (heap.size() &gt; k) heap.pop();
+  }
+  return heap.peek();
+}
+
+function findKLargest(nums, k) {
+  const heap = MinHeap();
+  for (const n of nums) {
+    heap.push(n);
+    if (heap.size() &gt; k) heap.pop();
+  }
+  return heap.data.slice().sort((a, b) =&gt; a - b);
+}</pre></figure></details>
+          <details class="prob easy"><summary><span class="pill easy">easy</span><div><span class="name">Kth Largest in a Stream</span><span class="note">Keep a size-k min-heap alive across inserts; top is the answer each time.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/13-top-k-elements.js</span><button class="copybtn">Copy</button></figcaption><pre>class KthLargestInStream {
+  constructor(k, nums = []) {
+    this.k = k;
+    this.heap = MinHeap();
+    for (const n of nums) this.add(n);
+  }
+  add(num) {
+    this.heap.push(num);
+    if (this.heap.size() &gt; this.k) this.heap.pop();
+    return this.heap.peek();
+  }
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">K Closest Points to Origin · K Closest Numbers</span><span class="note">Max-heap of size k by distance; evict the farthest.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/13-top-k-elements.js</span><button class="copybtn">Copy</button></figcaption><pre>function kClosestPointsToOrigin(points, k) {
+  const dist = (p) =&gt; p[0] * p[0] + p[1] * p[1];
+  // keep the K closest -&gt; evict the farthest -&gt; largest distance on top
+  const heap = new Heap((a, b) =&gt; dist(b) - dist(a));
+  for (const p of points) {
+    heap.push(p);
+    if (heap.size() &gt; k) heap.pop();
+  }
+  return heap.data.slice().sort((a, b) =&gt; dist(a) - dist(b));
+}
+
+function findClosestElements(arr, k, x) {
+  let lo = 0, hi = arr.length - k;
+  while (lo &lt; hi) {
+    const mid = lo + Math.floor((hi - lo) / 2);
+    if (x - arr[mid] &gt; arr[mid + k] - x) lo = mid + 1; // window better if shifted right
+    else hi = mid;
+  }
+  return arr.slice(lo, lo + k);
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Top K Frequent · Frequency Sort</span><span class="note">Count with a map, then a heap keyed by frequency.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/13-top-k-elements.js</span><button class="copybtn">Copy</button></figcaption><pre>function topKFrequent(nums, k) {
+  const freq = new Map();
+  for (const n of nums) freq.set(n, (freq.get(n) || 0) + 1);
+  // keep K most frequent -&gt; evict least frequent -&gt; smallest freq on top
+  const heap = new Heap((a, b) =&gt; freq.get(a) - freq.get(b));
+  for (const n of freq.keys()) {
+    heap.push(n);
+    if (heap.size() &gt; k) heap.pop();
+  }
+  // tie-break by value descending so the result is deterministic
+  return heap.data.slice().sort((a, b) =&gt; freq.get(b) - freq.get(a) || b - a);
+}
+
+function frequencySort(str) {
+  const freq = new Map();
+  for (const c of str) freq.set(c, (freq.get(c) || 0) + 1);
+  const heap = new Heap((a, b) =&gt;
+    freq.get(b) - freq.get(a) || a.charCodeAt(0) - b.charCodeAt(0)); // most frequent, then a..z
+  for (const c of freq.keys()) heap.push(c);
+  let result = '';
+  while (!heap.isEmpty()) {
+    const c = heap.pop();
+    result += c.repeat(freq.get(c));
+  }
+  return result;
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Connect Ropes for Minimum Cost</span><span class="note">Min-heap; repeatedly join the two shortest, push the sum back.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/13-top-k-elements.js</span><button class="copybtn">Copy</button></figcaption><pre>function connectRopesMinCost(lengths) {
+  const heap = MinHeap();
+  for (const l of lengths) heap.push(l);
+  let cost = 0;
+  while (heap.size() &gt; 1) {
+    const joined = heap.pop() + heap.pop();
+    cost += joined;
+    heap.push(joined);
+  }
+  return cost;
+}</pre></figure></details>
+        </div></div>
+        <div class="cx"><div class="box"><span>Time</span> <b>O(N log K)</b></div><div class="box"><span>Space</span> <b>O(K)</b></div></div>
+      </div>
+    </article>
+
+    <!-- 14 -->
+    <article class="card ext" id="p14" data-title="K-way Merge merge k sorted lists arrays kth smallest m lists matrix smallest range min heap heads">
+      <header>
+        <div class="toprow"><div class="idx">PATTERN 14</div><button class="studybtn" data-id="p14"><span class="tick">○</span><span class="lbl">Mark studied</span></button></div>
+        <h3>K-way Merge</h3>
+        <p class="tag">To combine or query across K sorted lists at once, seed a min-heap with the head of each list. Each pop yields the global-next element; then push that element's successor from the same list.</p>
+      </header>
+      <div class="body">
+        <div><div class="block-label">How it works</div><div class="anim" data-anim="kway"></div></div>
+        <div><div class="block-label">Recognize it when</div><div class="triggers"><span class="chip">merge K sorted lists</span><span class="chip">Kth smallest across M lists</span><span class="chip">sorted matrix</span><span class="chip">smallest range covering all</span></div></div>
+        <div class="insight"><b>Key move:</b> the heap only ever holds one candidate per list (≤ K items), so it always surfaces the smallest un-taken element in O(log K). Track which list each entry came from to push its successor.</div>
+        <figure class="code"><figcaption><span>merge K sorted lists · template</span><button class="copybtn">Copy</button></figcaption><pre><span class="k">const</span> heap = new MinHeap((a, b) =&gt; a.value - b.value);
+<span class="k">for</span> (<span class="k">const</span> list of lists) <span class="k">if</span> (list) heap.push(list);  <span class="c">// seed heads</span>
+<span class="k">const</span> out = [];
+<span class="k">while</span> (!heap.isEmpty()) {
+  <span class="k">const</span> node = heap.pop();
+  out.push(node.value);
+  <span class="k">if</span> (node.next) heap.push(node.next);            <span class="c">// pull successor</span>
+}
+<span class="k">return</span> out;</pre></figure>
+        <div><div class="block-label">Drill these</div><div class="plist">
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Merge K Sorted Lists / Arrays</span><span class="note">The template — heap of heads, push successor on each pop.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/14-k-way-merge.js</span><button class="copybtn">Copy</button></figcaption><pre>function mergeKSortedArrays(arrays) {
+  // heap entries: [value, listIndex, elemIndex]
+  const heap = MinHeap((a, b) =&gt; a[0] - b[0]);
+  arrays.forEach((arr, i) =&gt; { if (arr.length) heap.push([arr[0], i, 0]); });
+  const result = [];
+  while (!heap.isEmpty()) {
+    const [val, list, idx] = heap.pop();
+    result.push(val);
+    if (idx + 1 &lt; arrays[list].length) heap.push([arrays[list][idx + 1], list, idx + 1]);
+  }
+  return result;
+}
+
+function mergeKSortedLists(lists) {
+  const heap = new Heap((a, b) =&gt; a.value - b.value);
+  for (const node of lists) if (node) heap.push(node);
+  const dummy = new ListNode(0);
+  let tail = dummy;
+  while (!heap.isEmpty()) {
+    const node = heap.pop();
+    tail.next = node;
+    tail = node;
+    if (node.next) heap.push(node.next);
+  }
+  tail.next = null;
+  return dummy.next;
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Kth Smallest in M Sorted Arrays</span><span class="note">Same merge; stop after popping k elements.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/14-k-way-merge.js</span><button class="copybtn">Copy</button></figcaption><pre>function kthSmallestInMArrays(arrays, k) {
+  const heap = MinHeap((a, b) =&gt; a[0] - b[0]);
+  arrays.forEach((arr, i) =&gt; { if (arr.length) heap.push([arr[0], i, 0]); });
+  let count = 0;
+  while (!heap.isEmpty()) {
+    const [val, list, idx] = heap.pop();
+    if (++count === k) return val;
+    if (idx + 1 &lt; arrays[list].length) heap.push([arrays[list][idx + 1], list, idx + 1]);
+  }
+  return -1;
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Kth Smallest in a Sorted Matrix</span><span class="note">Treat each row as a sorted list; merge rows.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/14-k-way-merge.js</span><button class="copybtn">Copy</button></figcaption><pre>function kthSmallestInSortedMatrix(matrix, k) {
+  const heap = MinHeap((a, b) =&gt; a[0] - b[0]); // [value, row, col]
+  const n = matrix.length;
+  for (let r = 0; r &lt; Math.min(n, k); r++) heap.push([matrix[r][0], r, 0]);
+  let count = 0;
+  while (!heap.isEmpty()) {
+    const [val, r, c] = heap.pop();
+    if (++count === k) return val;
+    if (c + 1 &lt; matrix[r].length) heap.push([matrix[r][c + 1], r, c + 1]);
+  }
+  return -1;
+}</pre></figure></details>
+          <details class="prob hard"><summary><span class="pill hard">hard</span><div><span class="name">Smallest Number Range</span><span class="note">Track current max across the heads; range = <code>[heap.top, curMax]</code>; shrink as you advance.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/14-k-way-merge.js</span><button class="copybtn">Copy</button></figcaption><pre>function smallestRange(lists) {
+  const heap = MinHeap((a, b) =&gt; a[0] - b[0]); // [value, listIndex, elemIndex]
+  let currentMax = -Infinity;
+  lists.forEach((list, i) =&gt; {
+    if (list.length) { heap.push([list[0], i, 0]); currentMax = Math.max(currentMax, list[0]); }
+  });
+  let rangeStart = 0, rangeEnd = Infinity;
+  while (heap.size() === lists.length) { // every list still represented
+    const [val, list, idx] = heap.pop();
+    if (currentMax - val &lt; rangeEnd - rangeStart) { rangeStart = val; rangeEnd = currentMax; }
+    if (idx + 1 &lt; lists[list].length) {
+      const next = lists[list][idx + 1];
+      heap.push([next, list, idx + 1]);
+      currentMax = Math.max(currentMax, next);
+    }
+  }
+  return [rangeStart, rangeEnd];
+}</pre></figure></details>
+        </div></div>
+        <div class="cx"><div class="box"><span>Time</span> <b>O(N log K)</b></div><div class="box"><span>Space</span> <b>O(K)</b></div></div>
+      </div>
+    </article>
+
+    <!-- 15 -->
+    <article class="card ext" id="p15" data-title="0/1 Knapsack dynamic programming dp subset sum equal partition minimum difference count target sum capacity">
+      <header>
+        <div class="toprow"><div class="idx">PATTERN 15</div><button class="studybtn" data-id="p15"><span class="tick">○</span><span class="lbl">Mark studied</span></button></div>
+        <h3>0/1 Knapsack (Dynamic Programming)</h3>
+        <p class="tag">Choose a subset of items — each taken at most once — to satisfy a capacity or target. Build a DP table over (items processed, capacity). A huge family of "can we make sum S / max value under weight W / equal partition" problems reduces to this.</p>
+      </header>
+      <div class="body">
+        <div><div class="block-label">How it works</div><div class="anim" data-anim="knapsack"></div></div>
+        <div><div class="block-label">Recognize it when</div><div class="triggers"><span class="chip">subset under a capacity</span><span class="chip">target sum</span><span class="chip">equal partition</span><span class="chip">can we make sum S</span><span class="chip">count of ways</span></div></div>
+        <div class="insight"><b>Key move:</b> collapse the 2-D table to a rolling 1-D array of size capacity+1, and iterate capacity <b>downward</b> — that guarantees each item is used at most once (the "0/1"). Iterating upward would allow reuse (unbounded knapsack).</div>
+        <figure class="code"><figcaption><span>0/1 knapsack · template</span><button class="copybtn">Copy</button></figcaption><pre><span class="k">const</span> dp = new Array(capacity + 1).fill(0);
+<span class="k">for</span> (<span class="k">let</span> i = 0; i &lt; n; i++) {
+  <span class="k">for</span> (<span class="k">let</span> c = capacity; c &gt;= weight[i]; c--) {   <span class="c">// downward = each item once</span>
+    dp[c] = Math.max(dp[c], profit[i] + dp[c - weight[i]]);
+  }
+}
+<span class="k">return</span> dp[capacity];</pre></figure>
+        <div><div class="block-label">Drill these</div><div class="plist">
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">0/1 Knapsack</span><span class="note">Max profit within a weight capacity.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/15-knapsack-dp.js</span><button class="copybtn">Copy</button></figcaption><pre>function solveKnapsack(profits, weights, capacity) {
+  const dp = new Array(capacity + 1).fill(0);
+  for (let i = 0; i &lt; profits.length; i++) {
+    // iterate capacity downward so each item is used at most once
+    for (let c = capacity; c &gt;= weights[i]; c--) {
+      dp[c] = Math.max(dp[c], profits[i] + dp[c - weights[i]]);
+    }
+  }
+  return dp[capacity];
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Equal Subset Sum Partition · Subset Sum</span><span class="note">Boolean dp: can we hit total/2 (or target)?</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/15-knapsack-dp.js</span><button class="copybtn">Copy</button></figcaption><pre>function canPartition(nums) {
+  const total = nums.reduce((a, b) =&gt; a + b, 0);
+  if (total % 2 !== 0) return false;
+  return subsetSum(nums, total / 2);
+}
+
+function subsetSum(nums, target) {
+  const dp = new Array(target + 1).fill(false);
+  dp[0] = true;
+  for (const num of nums) {
+    for (let s = target; s &gt;= num; s--) {
+      dp[s] = dp[s] || dp[s - num];
+    }
+  }
+  return dp[target];
+}</pre></figure></details>
+          <details class="prob hard"><summary><span class="pill hard">hard</span><div><span class="name">Minimum Subset Sum Difference</span><span class="note">Largest achievable sum ≤ total/2 → diff = total − 2·s.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/15-knapsack-dp.js</span><button class="copybtn">Copy</button></figcaption><pre>function minSubsetSumDifference(nums) {
+  const total = nums.reduce((a, b) =&gt; a + b, 0);
+  const half = Math.floor(total / 2);
+  const dp = new Array(half + 1).fill(false);
+  dp[0] = true;
+  for (const num of nums) {
+    for (let s = half; s &gt;= num; s--) dp[s] = dp[s] || dp[s - num];
+  }
+  for (let s = half; s &gt;= 0; s--) {
+    if (dp[s]) return total - 2 * s; // s is the largest achievable sum &lt;= total/2
+  }
+  return total;
+}</pre></figure></details>
+          <details class="prob hard"><summary><span class="pill hard">hard</span><div><span class="name">Count of Subset Sum · Target Sum</span><span class="note">Integer dp counting ways; Target Sum reduces to a subset-count.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/15-knapsack-dp.js</span><button class="copybtn">Copy</button></figcaption><pre>function countSubsetSum(nums, target) {
+  const dp = new Array(target + 1).fill(0);
+  dp[0] = 1;
+  for (const num of nums) {
+    for (let s = target; s &gt;= num; s--) {
+      dp[s] += dp[s - num];
+    }
+  }
+  return dp[target];
+}
+
+function targetSum(nums, target) {
+  const total = nums.reduce((a, b) =&gt; a + b, 0);
+  if (Math.abs(target) &gt; total || (total + target) % 2 !== 0) return 0;
+  return countSubsetSum(nums, (total + target) / 2);
+}</pre></figure></details>
+        </div></div>
+        <div class="cx"><div class="box"><span>Time</span> <b>O(N·C)</b></div><div class="box"><span>Space</span> <b>O(C)</b> (rolling)</div></div>
+      </div>
+    </article>
+
+    <!-- 16 -->
+    <article class="card ext" id="p16" data-title="Topological Sort dependencies prerequisites tasks scheduling order alien dictionary course schedule kahn in-degree cycle dag">
+      <header>
+        <div class="toprow"><div class="idx">PATTERN 16</div><button class="studybtn" data-id="p16"><span class="tick">○</span><span class="lbl">Mark studied</span></button></div>
+        <h3>Topological Sort</h3>
+        <p class="tag">Order the nodes of a directed graph so every edge points forward — the classic "do X before Y" scheduling shape. Kahn's algorithm: repeatedly emit any node with no remaining prerequisites.</p>
+      </header>
+      <div class="body">
+        <div><div class="block-label">How it works</div><div class="anim" data-anim="topo"></div></div>
+        <div><div class="block-label">Recognize it when</div><div class="triggers"><span class="chip">dependencies / prerequisites</span><span class="chip">can all tasks finish?</span><span class="chip">build a valid order</span><span class="chip">cycle in a digraph</span><span class="chip">alien dictionary</span></div></div>
+        <div class="insight"><b>Key move:</b> count each node's in-degree; queue those at 0; when you emit a node, decrement its neighbors and enqueue any that hit 0. If you emit fewer than V nodes, the graph has a <b>cycle</b> (no valid order).</div>
+        <figure class="code"><figcaption><span>Kahn's algorithm · template</span><button class="copybtn">Copy</button></figcaption><pre><span class="k">const</span> inDegree = Array(V).fill(0);
+<span class="k">const</span> graph = Array.from({ length: V }, () =&gt; []);
+<span class="k">for</span> (<span class="k">const</span> [from, to] of edges) { graph[from].push(to); inDegree[to]++; }
+
+<span class="k">const</span> queue = [], order = [];
+<span class="k">for</span> (<span class="k">let</span> i = 0; i &lt; V; i++) <span class="k">if</span> (inDegree[i] === 0) queue.push(i);
+<span class="k">while</span> (queue.length) {
+  <span class="k">const</span> node = queue.shift();
+  order.push(node);
+  <span class="k">for</span> (<span class="k">const</span> next of graph[node]) <span class="k">if</span> (--inDegree[next] === 0) queue.push(next);
+}
+<span class="k">return</span> order.length === V ? order : [];   <span class="c">// [] ⇒ cycle</span></pre></figure>
+        <div><div class="block-label">Drill these</div><div class="plist">
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Topological Sort of a DAG</span><span class="note">The template; empty result signals a cycle.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/16-topological-sort.js</span><button class="copybtn">Copy</button></figcaption><pre>function topologicalSort(vertexCount, edges) {
+  const inDegree = new Array(vertexCount).fill(0);
+  const graph = Array.from({ length: vertexCount }, () =&gt; []);
+  for (const [from, to] of edges) { graph[from].push(to); inDegree[to]++; }
+  const queue = [];
+  for (let i = 0; i &lt; vertexCount; i++) if (inDegree[i] === 0) queue.push(i);
+  const order = [];
+  while (queue.length) {
+    const node = queue.shift();
+    order.push(node);
+    for (const next of graph[node]) if (--inDegree[next] === 0) queue.push(next);
+  }
+  return order.length === vertexCount ? order : []; // [] =&gt; cycle
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Tasks Scheduling (can finish?) · Order</span><span class="note">Prerequisite <code>[task, pre]</code> becomes edge <code>pre → task</code>.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/16-topological-sort.js</span><button class="copybtn">Copy</button></figcaption><pre>function canFinishTasks(taskCount, prerequisites) {
+  const edges = prerequisites.map(([task, pre]) =&gt; [pre, task]); // pre -&gt; task
+  return topologicalSort(taskCount, edges).length === taskCount;
+}
+
+function findTaskOrder(taskCount, prerequisites) {
+  const edges = prerequisites.map(([task, pre]) =&gt; [pre, task]);
+  return topologicalSort(taskCount, edges);
+}</pre></figure></details>
+          <details class="prob med"><summary><span class="pill med">med</span><div><span class="name">Course Schedule I / II</span><span class="note">Same as tasks scheduling — feasibility, then a concrete order.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/16-topological-sort.js</span><button class="copybtn">Copy</button></figcaption><pre>function canFinishTasks(taskCount, prerequisites) {
+  const edges = prerequisites.map(([task, pre]) =&gt; [pre, task]); // pre -&gt; task
+  return topologicalSort(taskCount, edges).length === taskCount;
+}
+
+function findTaskOrder(taskCount, prerequisites) {
+  const edges = prerequisites.map(([task, pre]) =&gt; [pre, task]);
+  return topologicalSort(taskCount, edges);
+}</pre></figure></details>
+          <details class="prob hard"><summary><span class="pill hard">hard</span><div><span class="name">Alien Dictionary</span><span class="note">Derive letter-ordering edges from adjacent words, then topo-sort the letters.</span></div><span class="chev">&#9656;</span></summary><figure class="code soln"><figcaption><span>solution &middot; patterns/16-topological-sort.js</span><button class="copybtn">Copy</button></figcaption><pre>function alienDictionaryOrder(words) {
+  const graph = new Map();
+  const inDegree = new Map();
+  for (const word of words) for (const ch of word) {
+    if (!graph.has(ch)) { graph.set(ch, new Set()); inDegree.set(ch, 0); }
+  }
+  for (let i = 0; i &lt; words.length - 1; i++) {
+    const w1 = words[i], w2 = words[i + 1];
+    const len = Math.min(w1.length, w2.length);
+    let j = 0;
+    for (; j &lt; len; j++) {
+      if (w1[j] !== w2[j]) {
+        if (!graph.get(w1[j]).has(w2[j])) {
+          graph.get(w1[j]).add(w2[j]);
+          inDegree.set(w2[j], inDegree.get(w2[j]) + 1);
+        }
+        break;
+      }
+    }
+    // invalid: a longer word appears before its own prefix ("abc" before "ab")
+    if (j === len &amp;&amp; w1.length &gt; w2.length) return '';
+  }
+  const queue = [];
+  for (const [ch, deg] of inDegree) if (deg === 0) queue.push(ch);
+  queue.sort(); // deterministic order among equal candidates
+  let order = '';
+  while (queue.length) {
+    const ch = queue.shift();
+    order += ch;
+    const nexts = [...graph.get(ch)].sort();
+    for (const next of nexts) {
+      inDegree.set(next, inDegree.get(next) - 1);
+      if (inDegree.get(next) === 0) { queue.push(next); queue.sort(); }
+    }
+  }
+  return order.length === inDegree.size ? order : ''; // cycle =&gt; ''
+}</pre></figure></details>
+        </div></div>
+        <div class="cx"><div class="box"><span>Time</span> <b>O(V + E)</b></div><div class="box"><span>Space</span> <b>O(V + E)</b></div></div>
+      </div>
+    </article>
+
+    </div><!-- /#cards -->
+    <div class="noresults" id="noresults">No patterns match “<span id="q"></span>”.</div>
+
+    <section id="cheatsheet">
+      <h2 class="sec">One-screen cheat sheet</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Pattern</th><th>Data / signal</th><th>Core idea</th><th>Time</th></tr></thead>
+          <tbody>
+            <tr><td><a class="ptn" href="#p1">Sliding Window</a></td><td class="sig">contiguous subarray/substring</td><td class="sig">grow right, shrink left on violation</td><td><code>O(N)</code></td></tr>
+            <tr><td><a class="ptn" href="#p2">Two Pointers</a></td><td class="sig">sorted; pair/triplet; in-place</td><td class="sig">converge from both ends</td><td><code>O(N)–O(N³)</code></td></tr>
+            <tr><td><a class="ptn" href="#p3">Fast &amp; Slow</a></td><td class="sig">linked list / cyclic sequence</td><td class="sig">1× vs 2× speed → meet in cycle</td><td><code>O(N)</code></td></tr>
+            <tr><td><a class="ptn" href="#p4">Merge Intervals</a></td><td class="sig">intervals, overlap, schedule</td><td class="sig">sort by start, sweep once</td><td><code>O(N log N)</code></td></tr>
+            <tr><td><a class="ptn" href="#p5">Cyclic Sort</a></td><td class="sig">numbers in range [1..n]</td><td class="sig">swap value to its home index</td><td><code>O(n)</code></td></tr>
+            <tr><td><a class="ptn" href="#p6">LL Reversal</a></td><td class="sig">reverse list / sub-list in place</td><td class="sig">three-pointer re-linking</td><td><code>O(N)</code></td></tr>
+            <tr><td><a class="ptn" href="#p7">Tree BFS</a></td><td class="sig">level-by-level tree work</td><td class="sig">queue + freeze levelSize</td><td><code>O(N)</code></td></tr>
+            <tr><td><a class="ptn" href="#p8">Tree DFS</a></td><td class="sig">root-to-leaf paths</td><td class="sig">recurse + carry state / backtrack</td><td><code>O(N)</code></td></tr>
+            <tr><td><a class="ptn" href="#p9">Two Heaps</a></td><td class="sig">median / partition extremes</td><td class="sig">max-heap low half, min-heap high half</td><td><code>O(log N)</code> ins</td></tr>
+            <tr><td><a class="ptn" href="#p10">Subsets</a></td><td class="sig">all subsets/perms/combos</td><td class="sig">extend every existing partial result</td><td><code>O(N·2ᴺ)</code></td></tr>
+            <tr><td><a class="ptn" href="#p11">Binary Search</a></td><td class="sig">sorted + find</td><td class="sig">halve the search space</td><td><code>O(log N)</code></td></tr>
+            <tr><td><a class="ptn" href="#p12">Bitwise XOR</a></td><td class="sig">pairs cancel / bit tricks</td><td class="sig"><code>a^a=0</code>, <code>a^0=a</code></td><td><code>O(N)</code></td></tr>
+            <tr><td><a class="ptn" href="#p13">Top 'K' Elements</a></td><td class="sig">top / K largest / most frequent</td><td class="sig">heap of size K</td><td><code>O(N log K)</code></td></tr>
+            <tr><td><a class="ptn" href="#p14">K-way Merge</a></td><td class="sig">K sorted lists / matrix</td><td class="sig">min-heap over the K heads</td><td><code>O(N log K)</code></td></tr>
+            <tr><td><a class="ptn" href="#p15">0/1 Knapsack</a></td><td class="sig">subset under capacity / target</td><td class="sig">DP over (items, capacity), iterate down</td><td><code>O(N·C)</code></td></tr>
+            <tr><td><a class="ptn" href="#p16">Topological Sort</a></td><td class="sig">dependencies / ordering</td><td class="sig">Kahn — emit in-degree 0</td><td><code>O(V+E)</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tips">
+      <h2 class="sec">Interview delivery — the 6-step loop</h2>
+      <div class="tips">
+        <div class="tip"><div class="n">Step 1 · Clarify</div><h4>Restate &amp; probe</h4><p>Repeat the problem back. Ask about input size, sorting, ranges, duplicates, empty/negative cases. This often <em>reveals the pattern</em> ("it's sorted" → Two Pointers / Binary Search).</p></div>
+        <div class="tip"><div class="n">Step 2 · Brute force</div><h4>State the naive cost</h4><p>Name the O(N²)/O(N·K) approach in one sentence with its complexity. Shows the baseline you're about to beat.</p></div>
+        <div class="tip"><div class="n">Step 3 · Name it</div><h4>"This is a sliding-window problem because…"</h4><p>Say the pattern out loud and why the signal fits. This is the moment that reads as senior.</p></div>
+        <div class="tip"><div class="n">Step 4 · Dry-run</div><h4>Walk a tiny example</h4><p>Trace the template on a 4–5 element input before coding. Catches off-by-one and edge cases while they're cheap.</p></div>
+        <div class="tip"><div class="n">Step 5 · Code</div><h4>Skeleton, then the condition</h4><p>Type the pattern's template first; the problem-specific logic is only the check inside the loop. Narrate as you go.</p></div>
+        <div class="tip"><div class="n">Step 6 · Verify</div><h4>Test edges, state cost</h4><p>Run empty, single-element, all-duplicates. Finish with O(time)/O(space) — always. Then mention any trade-off.</p></div>
+      </div>
+    </section>
+
+    <footer>
+      16 patterns · 90+ problems, condensed for recognition-first study. Patterns 13–16 complete the standard Grokking set (not present in the source PDF). Every template is mirrored to a runnable file under <code>patterns/</code>; run <code>node run-all.js</code> to verify.
+    </footer>
+  </main>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+
+  // ---- Theme (persisted; defaults to OS preference) ----
+  var saved = null;
+  try { saved = localStorage.getItem('grokking:theme'); } catch (e) {}
+  if (saved) root.setAttribute('data-theme', saved);
+  else root.setAttribute('data-theme',
+    window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.getElementById('themebtn').addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('grokking:theme', next); } catch (e) {}
+  });
+
+  // ---- Progress tracking (persisted) ----
+  var TOTAL = 16;
+  var studied = {};
+  try { studied = JSON.parse(localStorage.getItem('grokking:studied') || '{}'); } catch (e) { studied = {}; }
+  function persist() { try { localStorage.setItem('grokking:studied', JSON.stringify(studied)); } catch (e) {} }
+  function refresh() {
+    var n = 0;
+    document.querySelectorAll('.studybtn').forEach(function (btn) {
+      var id = btn.dataset.id, on = !!studied[id];
+      var card = document.getElementById(id);
+      card.classList.toggle('studied', on);
+      btn.querySelector('.tick').textContent = on ? '✓' : '○';
+      btn.querySelector('.lbl').textContent = on ? 'Studied' : 'Mark studied';
+      var link = document.querySelector('#nav a[href="#' + id + '"]');
+      if (link) link.classList.toggle('done', on);
+      if (on) n++;
+    });
+    document.getElementById('progtext').textContent = n + ' / ' + TOTAL;
+    document.getElementById('progbar').style.width = (n / TOTAL * 100) + '%';
+  }
+  document.querySelectorAll('.studybtn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = btn.dataset.id;
+      if (studied[id]) delete studied[id]; else studied[id] = 1;
+      persist(); refresh();
+    });
+  });
+  refresh();
+
+  // ---- Copy buttons ----
+  document.querySelectorAll('.copybtn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var code = btn.closest('figure').querySelector('pre').innerText;
+      navigator.clipboard && navigator.clipboard.writeText(code).then(function () {
+        btn.textContent = 'Copied'; btn.classList.add('copied');
+        setTimeout(function () { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1400);
+      });
+    });
+  });
+
+  // ---- Scrollspy ----
+  var links = [].slice.call(document.querySelectorAll('#nav a'));
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        links.forEach(function (l) { l.classList.remove('active'); });
+        if (map[e.target.id]) map[e.target.id].classList.add('active');
+      }
+    });
+  }, { rootMargin: '-12% 0px -75% 0px', threshold: 0 });
+  Object.keys(map).forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) io.observe(el);
+  });
+
+  // ---- Difficulty filter ----
+  document.querySelectorAll('.difficulty button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.difficulty button').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      document.body.setAttribute('data-diff', btn.dataset.diff);
+    });
+  });
+
+  // ---- Search ----
+  var search = document.getElementById('search');
+  var cards = [].slice.call(document.querySelectorAll('#cards .card'));
+  var noresults = document.getElementById('noresults');
+  search.addEventListener('input', function () {
+    var q = search.value.trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function (card) {
+      var hit = !q || (card.dataset.title + ' ' + card.textContent).toLowerCase().indexOf(q) !== -1;
+      card.classList.toggle('hidden', !hit);
+      var link = document.querySelector('#nav a[href="#' + card.id + '"]');
+      if (link) link.style.display = hit ? '' : 'none';
+      if (hit) shown++;
+    });
+    document.getElementById('q').textContent = q;
+    noresults.style.display = (q && shown === 0) ? 'block' : 'none';
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement !== search) { e.preventDefault(); search.focus(); }
+    if (e.key === 'Escape' && document.activeElement === search) { search.value = ''; search.dispatchEvent(new Event('input')); search.blur(); }
+  });
+})();
+</script>
+<script>
+/* ANIM-JS */
+(function () {
+  var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function cells(host, vals) { var row = el('div', 'stage'); var cs = vals.map(function (v) { var c = el('div', 'cell', String(v)); row.appendChild(c); return c; }); host.appendChild(row); return cs; }
+  function loop(host, steps, ms) {
+    if (RM) { steps[steps.length - 1](); return; }
+    var i = 0, timer = null, running = false;
+    function tick() { steps[i](); i = (i + 1) % steps.length; }
+    function start() { if (running) return; running = true; i = 0; tick(); timer = setInterval(tick, ms); }
+    function stop() { running = false; if (timer) clearInterval(timer); }
+    new IntersectionObserver(function (es) { es.forEach(function (e) { e.isIntersecting ? start() : stop(); }); }, { threshold: 0.15 }).observe(host);
+  }
+  var R = {};
+
+  R.window = function (host) {
+    var vals = [1, 3, 2, 6, 1, 4, 1], k = 3, cs = cells(host, vals), cap = el('div', 'cap'); host.appendChild(cap);
+    var steps = [];
+    for (var s = 0; s <= vals.length - k; s++) (function (start) {
+      steps.push(function () {
+        cs.forEach(function (c, idx) { c.className = 'cell' + (idx >= start && idx < start + k ? ' win' : ''); });
+        var sum = 0; for (var t = start; t < start + k; t++) sum += vals[t];
+        cap.textContent = 'window [' + start + '..' + (start + k - 1) + ']   sum = ' + sum;
+      });
+    })(s);
+    loop(host, steps, 900);
+  };
+
+  R.twopointers = function (host) {
+    var vals = [1, 2, 4, 7, 9, 11], target = 13, cs = cells(host, vals), cap = el('div', 'cap'); host.appendChild(cap);
+    var frames = [], l = 0, r = vals.length - 1;
+    while (l < r) { var sum = vals[l] + vals[r]; var done = sum === target; frames.push({ l: l, r: r, sum: sum, done: done }); if (done) break; if (sum < target) l++; else r--; }
+    var steps = frames.map(function (f) { return function () {
+      cs.forEach(function (c, i) { c.className = 'cell' + (i === f.l ? ' a' : '') + (i === f.r ? ' b' : '') + (f.done && (i === f.l || i === f.r) ? ' hit' : ''); });
+      cap.textContent = vals[f.l] + ' + ' + vals[f.r] + ' = ' + f.sum + (f.done ? '   found target ' + target : f.sum < target ? '   need bigger, left++' : '   need smaller, right--');
+    }; });
+    loop(host, steps, 1000);
+  };
+
+  R.fastslow = function (host) {
+    var vals = [1, 2, 3, 4, 5, 6], cs = cells(host, vals), cap = el('div', 'cap'); host.appendChild(cap);
+    function next(i) { return i === 5 ? 2 : i + 1; }  // 6 loops back to node 3
+    var frames = [{ s: 0, f: 0 }], s = 0, f = 0;
+    for (var st = 0; st < 12; st++) { s = next(s); f = next(next(f)); var met = s === f; frames.push({ s: s, f: f, met: met }); if (met) break; }
+    var steps = frames.map(function (fr) { return function () {
+      cs.forEach(function (c, i) { c.className = 'cell' + (i === fr.s ? ' a' : '') + (i === fr.f ? ' b' : '') + (fr.met && i === fr.s ? ' hit' : ''); });
+      cap.textContent = fr.met ? 'slow met fast -> cycle detected' : 'slow (A) +1,  fast (B) +2   [6 -> 3 loops]';
+    }; });
+    loop(host, steps, 850);
+  };
+
+  R.intervals = function (host) {
+    var wrap = el('div', 'track'), cap = el('div', 'cap'); host.appendChild(wrap); host.appendChild(cap);
+    var raw = [[1, 4], [2, 5], [7, 9]], merged = [[1, 5], [7, 9]], max = 10;
+    function draw(list, label) {
+      wrap.innerHTML = '';
+      list.forEach(function (iv, idx) { var b = el('div', 'bar', iv[0] + '-' + iv[1]); b.style.left = (iv[0] / max * 100) + '%'; b.style.width = ((iv[1] - iv[0]) / max * 100) + '%'; b.style.top = (idx * 19) + 'px'; wrap.appendChild(b); });
+      cap.textContent = label;
+    }
+    var steps = [
+      function () { draw(raw, 'three intervals, sorted by start'); },
+      function () { draw(raw, '[1,4] & [2,5] overlap (2 <= 4) -> merge'); },
+      function () { draw(merged, 'merged -> [1,5], [7,9]'); }
+    ];
+    loop(host, steps, 1200);
+  };
+
+  R.cyclic = function (host) {
+    var start = [3, 1, 5, 4, 2], cs = cells(host, start), cap = el('div', 'cap'); host.appendChild(cap);
+    var arr = start.slice(), frames = [{ arr: arr.slice(), i: 0, j: -1 }], i = 0, guard = 0;
+    while (i < arr.length && guard++ < 40) {
+      var j = arr[i] - 1;
+      if (arr[i] !== arr[j]) { var t = arr[i]; arr[i] = arr[j]; arr[j] = t; frames.push({ arr: arr.slice(), i: i, j: j }); }
+      else { i++; frames.push({ arr: arr.slice(), i: i, j: -1 }); }
+    }
+    var steps = frames.map(function (fr) { return function () {
+      fr.arr.forEach(function (v, idx) { cs[idx].textContent = v; cs[idx].className = 'cell' + (v === idx + 1 ? ' hit' : '') + (idx === fr.i || idx === fr.j ? ' a' : ''); });
+      cap.textContent = 'put each value at index value-1';
+    }; });
+    loop(host, steps, 680);
+  };
+
+  R.reverse = function (host) {
+    var vals = [1, 2, 3, 4], stage = el('div', 'stage'), cap = el('div', 'cap');
+    var nodes = [], arrows = [];
+    vals.forEach(function (v, i) { var n = el('div', 'cell', v); nodes.push(n); stage.appendChild(n); if (i < vals.length - 1) { var ar = el('div', 'arrow', '\u2192'); arrows.push(ar); stage.appendChild(ar); } });
+    host.appendChild(stage); host.appendChild(cap);
+    var steps = [function () { arrows.forEach(function (a) { a.textContent = '\u2192'; a.classList.remove('flip'); }); nodes.forEach(function (n) { n.className = 'cell'; }); cap.textContent = 'original list  1 -> 2 -> 3 -> 4'; }];
+    for (var k = arrows.length - 1; k >= 0; k--) (function (kk) {
+      steps.push(function () { arrows[kk].textContent = '\u2190'; arrows[kk].classList.add('flip'); nodes[kk].classList.add('a'); nodes[kk + 1].classList.add('a'); cap.textContent = 'flip link  ' + vals[kk + 1] + ' -> ' + vals[kk]; });
+    })(k);
+    steps.push(function () { nodes.forEach(function (n) { n.className = 'cell hit'; }); cap.textContent = 'reversed  4 -> 3 -> 2 -> 1'; });
+    loop(host, steps, 850);
+  };
+
+  R.bfs = function (host) {
+    var levels = [[12], [7, 1], [9, 2, 10, 5]], rows = [];
+    levels.forEach(function (lv) { var row = el('div', 'stage'); var cs = lv.map(function (v) { var c = el('div', 'cell', v); row.appendChild(c); return c; }); rows.push(cs); host.appendChild(row); });
+    var cap = el('div', 'cap'); host.appendChild(cap);
+    var steps = levels.map(function (lv, li) { return function () {
+      rows.forEach(function (cs, i) { cs.forEach(function (c) { c.className = 'cell' + (i < li ? ' dim' : '') + (i === li ? ' win' : ''); }); });
+      cap.textContent = 'visit level ' + li + '   (' + lv.join(', ') + ')';
+    }; });
+    loop(host, steps, 950);
+  };
+
+  R.dfs = function (host) {
+    var levels = [[12], [7, 1], [9, 2, 10, 5]], rows = [];
+    levels.forEach(function (lv) { var row = el('div', 'stage'); var cs = lv.map(function (v) { var c = el('div', 'cell', v); row.appendChild(c); return c; }); rows.push(cs); host.appendChild(row); });
+    var cap = el('div', 'cap'); host.appendChild(cap);
+    var paths = [[[0, 0], [1, 0], [2, 0]], [[0, 0], [1, 0], [2, 1]], [[0, 0], [1, 1], [2, 2]], [[0, 0], [1, 1], [2, 3]]];
+    var steps = [];
+    paths.forEach(function (p) { for (var d = 1; d <= p.length; d++) (function (depth) {
+      steps.push(function () {
+        rows.forEach(function (cs) { cs.forEach(function (c) { c.className = 'cell dim'; }); });
+        var vals = [];
+        for (var x = 0; x < depth; x++) { var rc = p[x]; rows[rc[0]][rc[1]].className = 'cell' + (x === depth - 1 && depth === p.length ? ' hit' : ' win'); vals.push(levels[rc[0]][rc[1]]); }
+        cap.textContent = 'path: ' + vals.join(' -> ');
+      });
+    })(d); });
+    loop(host, steps, 640);
+  };
+
+  R.heaps = function (host) {
+    var wrap = el('div', 'heaps'), lo = el('div', 'half lo'), md = el('div', 'median'), hi = el('div', 'half hi'), cap = el('div', 'cap');
+    wrap.appendChild(lo); wrap.appendChild(md); wrap.appendChild(hi); host.appendChild(wrap); host.appendChild(cap);
+    var nums = [3, 1, 5, 4, 2], maxH = [], minH = [];
+    function insert(n) {
+      if (maxH.length === 0 || n <= maxH[0]) { maxH.push(n); maxH.sort(function (a, b) { return b - a; }); }
+      else { minH.push(n); minH.sort(function (a, b) { return a - b; }); }
+      if (maxH.length > minH.length + 1) { minH.push(maxH.shift()); minH.sort(function (a, b) { return a - b; }); }
+      else if (minH.length > maxH.length) { maxH.push(minH.shift()); maxH.sort(function (a, b) { return b - a; }); }
+    }
+    function median() { return maxH.length === minH.length ? (maxH[0] + minH[0]) / 2 : maxH[0]; }
+    var frames = []; nums.forEach(function (n) { insert(n); frames.push({ lo: maxH.slice(), hi: minH.slice(), m: median(), n: n }); });
+    var steps = frames.map(function (f) { return function () {
+      lo.innerHTML = ''; lo.appendChild(el('span', 'lbl', 'max-heap')); f.lo.slice().sort(function (a, b) { return a - b; }).forEach(function (v) { lo.appendChild(el('span', 'pcell', v)); });
+      hi.innerHTML = ''; hi.appendChild(el('span', 'lbl', 'min-heap')); f.hi.forEach(function (v) { hi.appendChild(el('span', 'pcell', v)); });
+      md.textContent = 'median ' + f.m;
+      cap.textContent = 'insert ' + f.n + '  ->  rebalance halves';
+    }; });
+    loop(host, steps, 1150);
+  };
+
+  R.subsets = function (host) {
+    var box = el('div', 'subsets'), cap = el('div', 'cap'); host.appendChild(box); host.appendChild(cap);
+    var nums = [1, 2, 3], sets = [[]], frames = [{ sets: [[]], n: null }];
+    nums.forEach(function (num) { sets = sets.concat(sets.map(function (s) { return s.concat(num); })); frames.push({ sets: sets.map(function (s) { return s.slice(); }), n: num }); });
+    var steps = frames.map(function (f) { return function () {
+      box.innerHTML = ''; f.sets.forEach(function (s) { box.appendChild(el('span', 'subset', '{' + s.join(',') + '}')); });
+      cap.textContent = f.n == null ? 'start with the empty set' : 'add ' + f.n + ' to every existing subset';
+    }; });
+    loop(host, steps, 1150);
+  };
+
+  R.binsearch = function (host) {
+    var vals = [1, 3, 5, 7, 9, 11, 13, 15], key = 11, cs = cells(host, vals), cap = el('div', 'cap'); host.appendChild(cap);
+    var frames = [], lo = 0, hi = vals.length - 1;
+    while (lo <= hi) { var mid = lo + Math.floor((hi - lo) / 2); var found = vals[mid] === key; frames.push({ lo: lo, hi: hi, mid: mid, found: found }); if (found) break; if (vals[mid] < key) lo = mid + 1; else hi = mid - 1; }
+    var steps = frames.map(function (f) { return function () {
+      cs.forEach(function (c, i) { c.className = 'cell' + (i < f.lo || i > f.hi ? ' dim' : '') + (i === f.mid ? (f.found ? ' hit' : ' a') : ''); });
+      cap.textContent = 'lo=' + f.lo + ' hi=' + f.hi + ' mid->' + vals[f.mid] + (f.found ? '   found ' + key : vals[f.mid] < key ? '   < key, go right' : '   > key, go left');
+    }; });
+    loop(host, steps, 1000);
+  };
+
+  R.xor = function (host) {
+    var vals = [1, 2, 4, 2, 1], cs = cells(host, vals), cap = el('div', 'cap'); host.appendChild(cap);
+    var steps = [
+      function () { cs.forEach(function (c) { c.className = 'cell'; }); cap.textContent = 'XOR everything - equal pairs cancel'; },
+      function () { cs[0].className = 'cell dim'; cs[4].className = 'cell dim'; cap.textContent = '1 ^ 1 = 0'; },
+      function () { cs[1].className = 'cell dim'; cs[3].className = 'cell dim'; cap.textContent = '2 ^ 2 = 0'; },
+      function () { cs[2].className = 'cell hit'; cap.textContent = 'survivor = 4'; }
+    ];
+    loop(host, steps, 950);
+  };
+
+  R.topk = function (host) {
+    var stream = [3, 1, 5, 12, 2, 11], k = 3, box = el('div', 'stage'), cap = el('div', 'cap'); host.appendChild(box); host.appendChild(cap);
+    var heap = [], frames = [];
+    stream.forEach(function (n) { heap.push(n); heap.sort(function (a, b) { return a - b; }); var ev = null; if (heap.length > k) ev = heap.shift(); frames.push({ heap: heap.slice(), n: n, ev: ev }); });
+    var steps = frames.map(function (f) { return function () {
+      box.innerHTML = ''; f.heap.forEach(function (v, i) { var c = el('div', 'cell', v); if (i === 0) c.classList.add('a'); box.appendChild(c); });
+      cap.textContent = 'push ' + f.n + (f.ev != null ? '  -> evict smallest ' + f.ev : '   (size <= ' + k + ')');
+    }; });
+    steps.push(function () { box.querySelectorAll('.cell').forEach(function (c, i) { if (i === 0) c.className = 'cell hit'; }); cap.textContent = 'heap top = Kth largest'; });
+    loop(host, steps, 1000);
+  };
+
+  R.kway = function (host) {
+    var lists = [[2, 6, 8], [3, 7], [1, 4, 9]], wrap = el('div', 'lists');
+    var rowsEls = lists.map(function (l) { var row = el('div', 'stage'); var cs = l.map(function (v) { var c = el('div', 'cell', v); row.appendChild(c); return c; }); wrap.appendChild(row); return cs; });
+    host.appendChild(wrap); var outRow = el('div', 'stage out'); host.appendChild(outRow); var cap = el('div', 'cap'); host.appendChild(cap);
+    var idx = [0, 0, 0], frames = [];
+    while (true) { var best = -1, bv = Infinity; for (var i = 0; i < lists.length; i++) { if (idx[i] < lists[i].length && lists[i][idx[i]] < bv) { bv = lists[i][idx[i]]; best = i; } } if (best < 0) break; frames.push({ li: best, ci: idx[best], val: bv }); idx[best]++; }
+    var out = [];
+    var steps = [function () { rowsEls.forEach(function (cs) { cs.forEach(function (c) { c.className = 'cell'; }); }); outRow.innerHTML = ''; out = []; cap.textContent = 'min-heap over the three list heads'; }];
+    frames.forEach(function (f) { steps.push(function () { rowsEls[f.li][f.ci].className = 'cell hit'; out.push(f.val); outRow.innerHTML = ''; out.forEach(function (v) { outRow.appendChild(el('div', 'cell win', v)); }); cap.textContent = 'take smallest head -> ' + f.val; }); });
+    loop(host, steps, 720);
+  };
+
+  R.knapsack = function (host) {
+    var weights = [1, 2, 3], profits = [1, 6, 10], C = 5, n = weights.length;
+    var dp = []; for (var a = 0; a <= n; a++) { dp.push([]); for (var b = 0; b <= C; b++) dp[a].push(0); }
+    for (var i = 1; i <= n; i++) for (var c = 0; c <= C; c++) { dp[i][c] = dp[i - 1][c]; if (weights[i - 1] <= c) dp[i][c] = Math.max(dp[i][c], profits[i - 1] + dp[i - 1][c - weights[i - 1]]); }
+    var grid = el('div', 'grid'); grid.style.gridTemplateColumns = 'repeat(' + (C + 1) + ', 1fr)';
+    var g = []; for (var r = 0; r <= n; r++) for (var cc = 0; cc <= C; cc++) { var e = el('div', 'gcell', String(dp[r][cc])); g.push(e); grid.appendChild(e); }
+    host.appendChild(grid); var cap = el('div', 'cap'); host.appendChild(cap);
+    function at(r, c) { return g[r * (C + 1) + c]; }
+    var steps = [function () { g.forEach(function (x) { x.className = 'gcell hide'; }); cap.textContent = 'fill dp[item][capacity], row by row'; }];
+    for (var r2 = 0; r2 <= n; r2++) for (var c2 = 0; c2 <= C; c2++) (function (rr, ccc) {
+      steps.push(function () { g.forEach(function (x) { x.classList.remove('a'); }); var e = at(rr, ccc); e.classList.remove('hide'); e.classList.add('a'); cap.textContent = 'dp[' + rr + '][' + ccc + '] = ' + dp[rr][ccc]; });
+    })(r2, c2);
+    steps.push(function () { g.forEach(function (x) { x.classList.remove('a'); }); at(n, C).classList.add('hit'); cap.textContent = 'answer = dp[n][C] = ' + dp[n][C]; });
+    loop(host, steps, 230);
+  };
+
+  R.topo = function (host) {
+    var V = 4, edges = [[3, 2], [3, 0], [2, 0], [2, 1]];
+    var graph = [], indeg = []; for (var v = 0; v < V; v++) { graph.push([]); indeg.push(0); }
+    edges.forEach(function (e) { graph[e[0]].push(e[1]); indeg[e[1]]++; });
+    var stage = el('div', 'stage'), cs = [];
+    for (var i = 0; i < V; i++) { var c = el('div', 'cell node', String(i)); c.appendChild(el('span', 'deg', String(indeg[i]))); cs.push(c); stage.appendChild(c); }
+    host.appendChild(stage); var cap = el('div', 'cap'); host.appendChild(cap);
+    var ind = indeg.slice(), q = [], order = [], frames = [];
+    for (var k = 0; k < V; k++) if (ind[k] === 0) q.push(k);
+    function snap(cur) { frames.push({ ind: ind.slice(), emitted: order.slice(), cur: cur }); }
+    snap(null);
+    while (q.length) { var node = q.shift(); order.push(node); snap(node); for (var m = 0; m < graph[node].length; m++) { var nx = graph[node][m]; ind[nx]--; if (ind[nx] === 0) q.push(nx); } snap(null); }
+    var steps = frames.map(function (f) { return function () {
+      cs.forEach(function (c, i) { c.querySelector('.deg').textContent = f.ind[i]; c.className = 'cell node' + (f.emitted.indexOf(i) !== -1 ? ' dim' : '') + (i === f.cur ? ' hit' : '') + (f.ind[i] === 0 && f.emitted.indexOf(i) === -1 ? ' a' : ''); });
+      cap.textContent = f.cur != null ? 'emit node ' + f.cur + ' (in-degree 0)' : (f.emitted.length ? 'order: ' + f.emitted.join(' -> ') : 'start: in-degree badges');
+    }; });
+    loop(host, steps, 900);
+  };
+
+  document.querySelectorAll('.anim').forEach(function (a) { var k = a.dataset.anim; if (R[k]) R[k](a); });
+})();
+</script>
+</body>
+</html>
