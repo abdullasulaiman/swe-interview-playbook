@@ -254,6 +254,20 @@
   body[data-diff="easy"] .prob:not(.easy),
   body[data-diff="med"]  .prob:not(.med),
   body[data-diff="hard"] .prob:not(.hard) { display: none; }
+  .difficulty button .cnt { margin-left: 5px; opacity: .6; }
+  .diffstatus {
+    display: none; position: sticky; top: var(--topbar-h); z-index: 40;
+    padding: 8px 22px; font-size: 13px; color: var(--muted);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .diffstatus b { color: var(--ink); }
+  .diffstatus button {
+    margin-left: 12px; border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--muted); border-radius: 7px; padding: 2px 10px; font-size: 12px; cursor: pointer;
+  }
+  .diffstatus button:hover { color: var(--ink); border-color: var(--border-strong); }
 
   .hidden { display: none !important; }
 
@@ -333,6 +347,8 @@ figure.code.soln pre { max-height: 440px; overflow: auto; }
   <span class="spacer"></span>
   <button class="iconbtn" id="themebtn" aria-label="Toggle theme" title="Toggle light / dark">◐</button>
 </div>
+
+<div class="diffstatus" id="diffstatus" role="status"></div>
 
 <div class="shell" id="top">
   <aside class="rail">
@@ -2327,32 +2343,66 @@ function findTaskOrder(taskCount, prerequisites) {
     if (el) io.observe(el);
   });
 
-  // ---- Difficulty filter ----
-  document.querySelectorAll('.difficulty button').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      document.querySelectorAll('.difficulty button').forEach(function (b) { b.classList.remove('active'); });
-      btn.classList.add('active');
-      document.body.setAttribute('data-diff', btn.dataset.diff);
-    });
-  });
-
-  // ---- Search ----
+  // ---- Difficulty filter + search (one combined pass) ----
   var search = document.getElementById('search');
   var cards = [].slice.call(document.querySelectorAll('#cards .card'));
   var noresults = document.getElementById('noresults');
-  search.addEventListener('input', function () {
+  var diffstatus = document.getElementById('diffstatus');
+  var DIFF_LABELS = { easy: 'easy', med: 'medium', hard: 'hard' };
+  var diff = 'all';
+
+  // per-difficulty drill counts on the buttons
+  document.querySelectorAll('.difficulty button').forEach(function (btn) {
+    var d = btn.dataset.diff;
+    var n = document.querySelectorAll(d === 'all' ? '.prob' : '.prob.' + d).length;
+    var cnt = document.createElement('span');
+    cnt.className = 'cnt';
+    cnt.textContent = n;
+    btn.appendChild(cnt);
+  });
+
+  function applyFilters() {
     var q = search.value.trim().toLowerCase();
-    var shown = 0;
+    var shown = 0, drills = 0;
     cards.forEach(function (card) {
-      var hit = !q || (card.dataset.title + ' ' + card.textContent).toLowerCase().indexOf(q) !== -1;
+      var textHit = !q || (card.dataset.title + ' ' + card.textContent).toLowerCase().indexOf(q) !== -1;
+      var matches = diff === 'all' ? 0 : card.querySelectorAll('.prob.' + diff).length;
+      var hit = textHit && (diff === 'all' || matches > 0);
       card.classList.toggle('hidden', !hit);
       var link = document.querySelector('#nav a[href="#' + card.id + '"]');
       if (link) link.style.display = hit ? '' : 'none';
-      if (hit) shown++;
+      if (hit) { shown++; drills += matches; }
     });
     document.getElementById('q').textContent = q;
     noresults.style.display = (q && shown === 0) ? 'block' : 'none';
+    if (diff === 'all') {
+      diffstatus.style.display = 'none';
+      diffstatus.innerHTML = '';
+    } else {
+      diffstatus.innerHTML = 'Showing <b>' + drills + ' ' + DIFF_LABELS[diff] + '</b> drill' + (drills === 1 ? '' : 's') +
+        ' across <b>' + shown + '</b> pattern' + (shown === 1 ? '' : 's') + ' \u2014 other drills and empty patterns are hidden.';
+      var clear = document.createElement('button');
+      clear.textContent = 'Show all';
+      clear.addEventListener('click', function () { setDiff('all'); });
+      diffstatus.appendChild(clear);
+      diffstatus.style.display = 'block';
+    }
+  }
+
+  function setDiff(d) {
+    diff = d;
+    document.body.setAttribute('data-diff', d);
+    document.querySelectorAll('.difficulty button').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.diff === d);
+    });
+    applyFilters();
+  }
+
+  document.querySelectorAll('.difficulty button').forEach(function (btn) {
+    btn.addEventListener('click', function () { setDiff(btn.dataset.diff); });
   });
+
+  search.addEventListener('input', applyFilters);
   document.addEventListener('keydown', function (e) {
     if (e.key === '/' && document.activeElement !== search) { e.preventDefault(); search.focus(); }
     if (e.key === 'Escape' && document.activeElement === search) { search.value = ''; search.dispatchEvent(new Event('input')); search.blur(); }
