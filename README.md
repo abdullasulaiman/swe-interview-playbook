@@ -93,7 +93,3 @@ swe-interview-playbook/
 ## Contributing
 
 Found a cleaner solution or a missing classic problem? PRs welcome — keep the style: one pattern per file, solution + self-test, exported via `module.exports`.
-
-## Acknowledgments & license
-
-Pattern taxonomy popularized by *Grokking the Coding Interview* (Design Gurus). All code in this repository is original and MIT-licensed — see [LICENSE](LICENSE).
